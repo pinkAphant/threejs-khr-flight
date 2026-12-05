@@ -1,0 +1,1652 @@
+[
+  {
+    "frame": 0,
+    "position": {
+      "x": -0.0018972414545714855,
+      "y": 0.6506153345108032,
+      "z": 0.00007800757884979248
+    },
+    "velocity": {
+      "x": 0.100438192486763,
+      "y": -0.023299777880311012,
+      "z": -0.000021035670215496793
+    },
+    "angularVelocity": {
+      "x": -0.005284287966787815,
+      "y": -0.19978109002113342,
+      "z": -0.16796162724494934
+    },
+    "controllerAngularVelocity": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "droneTune": {
+      "controlMode": "VELOCITY",
+      "maxYawRate": 2.4,
+      "maxHorizSpeed": 36,
+      "maxVertSpeed": 11,
+      "maxTiltAngle": 0.62,
+      "airDragFactor": 0.18,
+      "TILT_P": 16,
+      "TILT_D": 3.4,
+      "YAW_VEL_P": 5.5,
+      "HORIZ_VEL_P": 1.3,
+      "VERT_VEL_P": 2.4
+    },
+    "flightTune": null,
+    "chassisClearance": 1.1985374499082608,
+    "chassisContacts": 0,
+    "contacts": [
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3e-323,
+        "otherBodyHandle": 1.5e-323,
+        "attachedPart": "pylon_r",
+        "otherBodyPosition": {
+          "x": -0.9787915349006653,
+          "y": 1.6132646799087524,
+          "z": -0.15317097306251526
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2.5e-323,
+        "otherBodyHandle": 1e-323,
+        "attachedPart": "pylon_l",
+        "otherBodyPosition": {
+          "x": 0.981192409992218,
+          "y": 1.6079317331314087,
+          "z": -0.1468273103237152
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.0018972414545714855,
+          "y": 0.6506153345108032,
+          "z": 0.00007800757884979248
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3.5e-323,
+        "otherBodyHandle": 2e-323,
+        "attachedPart": "door_fl",
+        "otherBodyPosition": {
+          "x": 0.6592986583709717,
+          "y": 1.7088624238967896,
+          "z": 0.5221253633499146
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 4e-323,
+        "otherBodyHandle": 2.5e-323,
+        "attachedPart": "door_fr",
+        "otherBodyPosition": {
+          "x": -0.6606903076171875,
+          "y": 1.712453842163086,
+          "z": 0.5178530216217041
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 2e-323,
+        "otherColliderHandle": 1.5e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.0018972414545714855,
+          "y": 0.6506153345108032,
+          "z": 0.00007800757884979248
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      }
+    ],
+    "input": {
+      "forward": false,
+      "backward": false,
+      "steerLeft": false,
+      "steerRight": false,
+      "brake": true,
+      "throttleUp": false,
+      "throttleDown": false,
+      "yawLeft": false,
+      "yawRight": false,
+      "pitchForward": false,
+      "pitchBackward": false,
+      "rollLeft": false,
+      "rollRight": false,
+      "strafeLeft": false,
+      "strafeRight": false,
+      "ascend": false,
+      "descend": false,
+      "boost": false,
+      "throttle": 0,
+      "joystickL": {
+        "x": 0,
+        "y": 0
+      },
+      "joystickR": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "wheels": [
+      {
+        "name": "wheel_fl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.05673772836495501,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_fr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.06039651083372973,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.04484002642739726,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.047772722312178856,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "mass": 541,
+    "centerOfMass": {
+      "x": 0.002365988912060857,
+      "y": 1.072051763534546,
+      "z": -0.18763400614261627
+    },
+    "principalInertia": {
+      "x": 790.36865234375,
+      "y": 811.8482055664062,
+      "z": 148.372802734375
+    },
+    "propellers": [
+      {
+        "name": "main_rotor",
+        "maxThrust": 19500,
+        "forcePotential": {
+          "x": 0,
+          "y": 19500,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": -1708.8631197810173,
+          "y": 4290,
+          "z": -46.13678378518671
+        },
+        "finalThrottle": 0.2721646153846154,
+        "thrustImpulseMagnitude": 85.97680423015728,
+        "torqueImpulseMagnitude": 18.9148969306346,
+        "worldPosition": {
+          "x": 0,
+          "y": 3.009999976158142,
+          "z": -0.1
+        },
+        "worldDirection": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      },
+      {
+        "name": "tail_rotor",
+        "maxThrust": 3600,
+        "forcePotential": {
+          "x": 3600,
+          "y": 7.993605777301127e-13,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": 72.00000000000279,
+          "y": -12572.517577886581,
+          "z": -2692.6136512756348
+        },
+        "finalThrottle": 1,
+        "thrustImpulseMagnitude": 58.320001512765884,
+        "torqueImpulseMagnitude": 1.1664000302553177,
+        "worldPosition": {
+          "x": 0.14,
+          "y": 2.4699999761581424,
+          "z": -3.68
+        },
+        "worldDirection": {
+          "x": 1,
+          "y": 2.220446049250313e-16,
+          "z": 0
+        }
+      }
+    ]
+  },
+  {
+    "frame": 1,
+    "position": {
+      "x": -0.0057558706030249596,
+      "y": 0.6509512662887573,
+      "z": 0.00020785629749298096
+    },
+    "velocity": {
+      "x": 0.20482055842876434,
+      "y": -0.04699074476957321,
+      "z": 0.00035926164127886295
+    },
+    "angularVelocity": {
+      "x": -0.010518603958189487,
+      "y": -0.4069368243217468,
+      "z": -0.3340436816215515
+    },
+    "controllerAngularVelocity": {
+      "x": -0.005284287966787815,
+      "y": -0.19978109002113342,
+      "z": -0.16796162724494934
+    },
+    "droneTune": {
+      "controlMode": "VELOCITY",
+      "maxYawRate": 2.4,
+      "maxHorizSpeed": 36,
+      "maxVertSpeed": 11,
+      "maxTiltAngle": 0.62,
+      "airDragFactor": 0.18,
+      "TILT_P": 16,
+      "TILT_D": 3.4,
+      "YAW_VEL_P": 5.5,
+      "HORIZ_VEL_P": 1.3,
+      "VERT_VEL_P": 2.4
+    },
+    "flightTune": null,
+    "chassisClearance": 1.194530251739657,
+    "chassisContacts": 0,
+    "contacts": [
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.0057558706030249596,
+          "y": 0.6509512662887573,
+          "z": 0.00020785629749298096
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3.5e-323,
+        "otherBodyHandle": 2e-323,
+        "attachedPart": "door_fl",
+        "otherBodyPosition": {
+          "x": 0.6577860116958618,
+          "y": 1.705573558807373,
+          "z": 0.5265970826148987
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 4e-323,
+        "otherBodyHandle": 2.5e-323,
+        "attachedPart": "door_fr",
+        "otherBodyPosition": {
+          "x": -0.662104606628418,
+          "y": 1.7165708541870117,
+          "z": 0.5132996439933777
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 2e-323,
+        "otherColliderHandle": 1.5e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.0057558706030249596,
+          "y": 0.6509512662887573,
+          "z": 0.00020785629749298096
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      }
+    ],
+    "input": {
+      "forward": false,
+      "backward": false,
+      "steerLeft": false,
+      "steerRight": false,
+      "brake": true,
+      "throttleUp": false,
+      "throttleDown": false,
+      "yawLeft": false,
+      "yawRight": false,
+      "pitchForward": false,
+      "pitchBackward": false,
+      "rollLeft": false,
+      "rollRight": false,
+      "strafeLeft": false,
+      "strafeRight": false,
+      "ascend": false,
+      "descend": false,
+      "boost": false,
+      "throttle": 0,
+      "joystickL": {
+        "x": 0,
+        "y": 0
+      },
+      "joystickR": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "wheels": [
+      {
+        "name": "wheel_fl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.010452992164271828,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_fr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.010796503692127256,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.008309886662404129,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.008434666968496703,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "mass": 541,
+    "centerOfMass": {
+      "x": 0.002365988912060857,
+      "y": 1.072051763534546,
+      "z": -0.18763400614261627
+    },
+    "principalInertia": {
+      "x": 790.36865234375,
+      "y": 811.8482055664062,
+      "z": 148.372802734375
+    },
+    "propellers": [
+      {
+        "name": "main_rotor",
+        "maxThrust": 19500,
+        "forcePotential": {
+          "x": 0,
+          "y": 19500,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": -1708.8631197810173,
+          "y": 4290,
+          "z": -46.13678378518671
+        },
+        "finalThrottle": 0.27371703636234507,
+        "thrustImpulseMagnitude": 89.66969791501002,
+        "torqueImpulseMagnitude": 19.727333541302205,
+        "worldPosition": {
+          "x": 0.004848094083612952,
+          "y": 3.010597584117795,
+          "z": -0.10011321951079397
+        },
+        "worldDirection": {
+          "x": 0.0027210602641622532,
+          "y": 0.9999962946078325,
+          "z": -0.0000812505038856817
+        }
+      },
+      {
+        "name": "tail_rotor",
+        "maxThrust": 3600,
+        "forcePotential": {
+          "x": 3600,
+          "y": 7.993605777301127e-13,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": 72.00000000000279,
+          "y": -12572.517577886581,
+          "z": -2692.6136512756348
+        },
+        "finalThrottle": 1,
+        "thrustImpulseMagnitude": 60.47999784350395,
+        "torqueImpulseMagnitude": 1.209599956870079,
+        "worldPosition": {
+          "x": 0.15496354274232704,
+          "y": 2.469896272524911,
+          "z": -3.6795974622068965
+        },
+        "worldDirection": {
+          "x": 0.9999910609494449,
+          "y": -0.002720783049383678,
+          "z": 0.0032365662053860126
+        }
+      }
+    ]
+  },
+  {
+    "frame": 2,
+    "position": {
+      "x": -0.01125447265803814,
+      "y": 0.6509983539581299,
+      "z": 0.00032147765159606934
+    },
+    "velocity": {
+      "x": 0.30853909254074097,
+      "y": -0.07025783509016037,
+      "z": 0.0015478025889024138
+    },
+    "angularVelocity": {
+      "x": -0.01555071584880352,
+      "y": -0.611605703830719,
+      "z": -0.48968279361724854
+    },
+    "controllerAngularVelocity": {
+      "x": -0.010518603958189487,
+      "y": -0.4069368243217468,
+      "z": -0.3340436816215515
+    },
+    "droneTune": {
+      "controlMode": "VELOCITY",
+      "maxYawRate": 2.4,
+      "maxHorizSpeed": 36,
+      "maxVertSpeed": 11,
+      "maxTiltAngle": 0.62,
+      "airDragFactor": 0.18,
+      "TILT_P": 16,
+      "TILT_D": 3.4,
+      "YAW_VEL_P": 5.5,
+      "HORIZ_VEL_P": 1.3,
+      "VERT_VEL_P": 2.4
+    },
+    "flightTune": null,
+    "chassisClearance": 1.1881442517493062,
+    "chassisContacts": 0,
+    "contacts": [
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.01125447265803814,
+          "y": 0.6509983539581299,
+          "z": 0.00032147765159606934
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3.5e-323,
+        "otherBodyHandle": 2e-323,
+        "attachedPart": "door_fl",
+        "otherBodyPosition": {
+          "x": 0.6554636359214783,
+          "y": 1.7003505229949951,
+          "z": 0.5331924557685852
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 4e-323,
+        "otherBodyHandle": 2.5e-323,
+        "attachedPart": "door_fr",
+        "otherBodyPosition": {
+          "x": -0.6640949249267578,
+          "y": 1.722070336341858,
+          "z": 0.5064918994903564
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 2e-323,
+        "otherColliderHandle": 1.5e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.01125447265803814,
+          "y": 0.6509983539581299,
+          "z": 0.00032147765159606934
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      }
+    ],
+    "input": {
+      "forward": false,
+      "backward": false,
+      "steerLeft": false,
+      "steerRight": false,
+      "brake": true,
+      "throttleUp": false,
+      "throttleDown": false,
+      "yawLeft": false,
+      "yawRight": false,
+      "pitchForward": false,
+      "pitchBackward": false,
+      "rollLeft": false,
+      "rollRight": false,
+      "strafeLeft": false,
+      "strafeRight": false,
+      "ascend": false,
+      "descend": false,
+      "boost": false,
+      "throttle": 0,
+      "joystickL": {
+        "x": 0,
+        "y": 0
+      },
+      "joystickR": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "wheels": [
+      {
+        "name": "wheel_fl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.015542427523707804,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_fr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.01562562823967494,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.012546988094164267,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.012210087373574404,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "mass": 541,
+    "centerOfMass": {
+      "x": 0.002365988912060857,
+      "y": 1.072051763534546,
+      "z": -0.18763400614261627
+    },
+    "principalInertia": {
+      "x": 790.36865234375,
+      "y": 811.8482055664062,
+      "z": 148.372802734375
+    },
+    "propellers": [
+      {
+        "name": "main_rotor",
+        "maxThrust": 19500,
+        "forcePotential": {
+          "x": 0,
+          "y": 19500,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": -1708.8631197810173,
+          "y": 4290,
+          "z": -46.13678378518671
+        },
+        "finalThrottle": 0.2753030432344186,
+        "thrustImpulseMagnitude": 89.11559370305903,
+        "torqueImpulseMagnitude": 19.605430614672986,
+        "worldPosition": {
+          "x": 0.014919199800833536,
+          "y": 3.0108388317587242,
+          "z": -0.10030691790005179
+        },
+        "worldDirection": {
+          "x": 0.008333858373017781,
+          "y": 0.9999652485377661,
+          "z": -0.00022027578660234053
+        }
+      },
+      {
+        "name": "tail_rotor",
+        "maxThrust": 3600,
+        "forcePotential": {
+          "x": 3600,
+          "y": 7.993605777301127e-13,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": 72.00000000000279,
+          "y": -12572.517577886581,
+          "z": -2692.6136512756348
+        },
+        "finalThrottle": 1,
+        "thrustImpulseMagnitude": 59.759999066591256,
+        "torqueImpulseMagnitude": 1.1951999813318253,
+        "worldPosition": {
+          "x": 0.18646344761806327,
+          "y": 2.4686021523760004,
+          "z": -3.678595888153625
+        },
+        "worldDirection": {
+          "x": 0.9999145507205652,
+          "y": -0.008331216751764143,
+          "z": 0.010073831680401178
+        }
+      }
+    ]
+  },
+  {
+    "frame": 3,
+    "position": {
+      "x": -0.028396179899573326,
+      "y": 0.6524125337600708,
+      "z": 0.00005416572093963623
+    },
+    "velocity": {
+      "x": 0.5188554525375366,
+      "y": -0.11753867566585541,
+      "z": 0.006660067476332188
+    },
+    "angularVelocity": {
+      "x": -0.02575763687491417,
+      "y": -1.0224756002426147,
+      "z": -0.7851985096931458
+    },
+    "controllerAngularVelocity": {
+      "x": -0.01555071584880352,
+      "y": -0.611605703830719,
+      "z": -0.48968279361724854
+    },
+    "droneTune": {
+      "controlMode": "VELOCITY",
+      "maxYawRate": 2.4,
+      "maxHorizSpeed": 36,
+      "maxVertSpeed": 11,
+      "maxTiltAngle": 0.62,
+      "airDragFactor": 0.18,
+      "TILT_P": 16,
+      "TILT_D": 3.4,
+      "YAW_VEL_P": 5.5,
+      "HORIZ_VEL_P": 1.3,
+      "VERT_VEL_P": 2.4
+    },
+    "flightTune": null,
+    "chassisClearance": 1.1676614211073444,
+    "chassisContacts": 0,
+    "contacts": [
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.028396179899573326,
+          "y": 0.6524125337600708,
+          "z": 0.00005416572093963623
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3.5e-323,
+        "otherBodyHandle": 2e-323,
+        "attachedPart": "door_fl",
+        "otherBodyPosition": {
+          "x": 0.647060215473175,
+          "y": 1.6846569776535034,
+          "z": 0.554916262626648
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 4e-323,
+        "otherBodyHandle": 2.5e-323,
+        "attachedPart": "door_fr",
+        "otherBodyPosition": {
+          "x": -0.669871985912323,
+          "y": 1.740843415260315,
+          "z": 0.48324447870254517
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 2e-323,
+        "otherColliderHandle": 1.5e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.028396179899573326,
+          "y": 0.6524125337600708,
+          "z": 0.00005416572093963623
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      }
+    ],
+    "input": {
+      "forward": false,
+      "backward": false,
+      "steerLeft": false,
+      "steerRight": false,
+      "brake": true,
+      "throttleUp": false,
+      "throttleDown": false,
+      "yawLeft": false,
+      "yawRight": false,
+      "pitchForward": false,
+      "pitchBackward": false,
+      "rollLeft": false,
+      "rollRight": false,
+      "strafeLeft": false,
+      "strafeRight": false,
+      "ascend": false,
+      "descend": false,
+      "boost": false,
+      "throttle": 0,
+      "joystickL": {
+        "x": 0,
+        "y": 0
+      },
+      "joystickR": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "wheels": [
+      {
+        "name": "wheel_fl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.050630733708848116,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_fr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.05206599478790436,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.041098252191973814,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.041501138785766875,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "mass": 541,
+    "centerOfMass": {
+      "x": 0.002365988912060857,
+      "y": 1.072051763534546,
+      "z": -0.18763400614261627
+    },
+    "principalInertia": {
+      "x": 790.36865234375,
+      "y": 811.8482055664062,
+      "z": 148.372802734375
+    },
+    "propellers": [
+      {
+        "name": "main_rotor",
+        "maxThrust": 19500,
+        "forcePotential": {
+          "x": 0,
+          "y": 19500,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": -1708.8631197810173,
+          "y": 4290,
+          "z": -46.13678378518671
+        },
+        "finalThrottle": 0.27688025592872206,
+        "thrustImpulseMagnitude": 179.97217573994925,
+        "torqueImpulseMagnitude": 39.59387866278883,
+        "worldPosition": {
+          "x": 0.029624461094289282,
+          "y": 3.0106097399147576,
+          "z": -0.10049032714535927
+        },
+        "worldDirection": {
+          "x": 0.016464836805095504,
+          "y": 0.9998643831949545,
+          "z": -0.0003526572768043062
+        }
+      },
+      {
+        "name": "tail_rotor",
+        "maxThrust": 3600,
+        "forcePotential": {
+          "x": 3600,
+          "y": 7.993605777301127e-13,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": 72.00000000000279,
+          "y": -12572.517577886581,
+          "z": -2692.6136512756348
+        },
+        "finalThrottle": 1,
+        "thrustImpulseMagnitude": 120.0000062584877,
+        "torqueImpulseMagnitude": 2.400000125169754,
+        "worldPosition": {
+          "x": 0.23307054402428387,
+          "y": 2.4659249761001245,
+          "z": -3.6767353130601426
+        },
+        "worldDirection": {
+          "x": 0.9996599889703486,
+          "y": -0.01645433660530737,
+          "z": 0.020227734887571406
+        }
+      }
+    ]
+  },
+  {
+    "frame": 4,
+    "position": {
+      "x": -0.050022196024656296,
+      "y": 0.65399169921875,
+      "z": -0.001832529902458191
+    },
+    "velocity": {
+      "x": 0.7351149916648865,
+      "y": -0.16775360703468323,
+      "z": 0.02003280073404312
+    },
+    "angularVelocity": {
+      "x": -0.03792005777359009,
+      "y": -1.4331203699111938,
+      "z": -1.044502854347229
+    },
+    "controllerAngularVelocity": {
+      "x": -0.02575763687491417,
+      "y": -1.0224756002426147,
+      "z": -0.7851985096931458
+    },
+    "droneTune": {
+      "controlMode": "VELOCITY",
+      "maxYawRate": 2.4,
+      "maxHorizSpeed": 36,
+      "maxVertSpeed": 11,
+      "maxTiltAngle": 0.62,
+      "airDragFactor": 0.18,
+      "TILT_P": 16,
+      "TILT_D": 3.4,
+      "YAW_VEL_P": 5.5,
+      "HORIZ_VEL_P": 1.3,
+      "VERT_VEL_P": 2.4
+    },
+    "flightTune": null,
+    "chassisClearance": 1.137200386821474,
+    "chassisContacts": 0,
+    "contacts": [
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3e-323,
+        "otherBodyHandle": 1.5e-323,
+        "attachedPart": "pylon_r",
+        "otherBodyPosition": {
+          "x": -0.9325927495956421,
+          "y": 1.6857044696807861,
+          "z": -0.24957337975502014
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2.5e-323,
+        "otherBodyHandle": 1e-323,
+        "attachedPart": "pylon_l",
+        "otherBodyPosition": {
+          "x": 1.011623740196228,
+          "y": 1.5345613956451416,
+          "z": -0.04981757700443268
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.050022196024656296,
+          "y": 0.65399169921875,
+          "z": -0.001832529902458191
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3.5e-323,
+        "otherBodyHandle": 2e-323,
+        "attachedPart": "door_fl",
+        "otherBodyPosition": {
+          "x": 0.6337729096412659,
+          "y": 1.6632786989212036,
+          "z": 0.5842257142066956
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 4e-323,
+        "otherBodyHandle": 2.5e-323,
+        "attachedPart": "door_fr",
+        "otherBodyPosition": {
+          "x": -0.6755648851394653,
+          "y": 1.7650742530822754,
+          "z": 0.4496970772743225
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 2e-323,
+        "otherColliderHandle": 1.5e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.050022196024656296,
+          "y": 0.65399169921875,
+          "z": -0.001832529902458191
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      }
+    ],
+    "input": {
+      "forward": false,
+      "backward": false,
+      "steerLeft": false,
+      "steerRight": false,
+      "brake": true,
+      "throttleUp": false,
+      "throttleDown": false,
+      "yawLeft": false,
+      "yawRight": false,
+      "pitchForward": false,
+      "pitchBackward": false,
+      "rollLeft": false,
+      "rollRight": false,
+      "strafeLeft": false,
+      "strafeRight": false,
+      "ascend": false,
+      "descend": false,
+      "boost": false,
+      "throttle": 0,
+      "joystickL": {
+        "x": 0,
+        "y": 0
+      },
+      "joystickR": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "wheels": [
+      {
+        "name": "wheel_fl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.06927360250314613,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_fr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.07116078850895155,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.057350090437314295,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.05786949478836166,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "mass": 541,
+    "centerOfMass": {
+      "x": 0.002365988912060857,
+      "y": 1.072051763534546,
+      "z": -0.18763400614261627
+    },
+    "principalInertia": {
+      "x": 790.36865234375,
+      "y": 811.8482055664062,
+      "z": 148.372802734375
+    },
+    "propellers": [
+      {
+        "name": "main_rotor",
+        "maxThrust": 19500,
+        "forcePotential": {
+          "x": 0,
+          "y": 19500,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": -1708.8631197810173,
+          "y": 4290,
+          "z": -46.13678378518671
+        },
+        "finalThrottle": 0.28024572557071276,
+        "thrustImpulseMagnitude": 182.1597311213331,
+        "torqueImpulseMagnitude": 40.07514084669328,
+        "worldPosition": {
+          "x": 0.0776487939272008,
+          "y": 3.0100144648791747,
+          "z": -0.10028325573461025
+        },
+        "worldDirection": {
+          "x": 0.04263613048387695,
+          "y": 0.999090645615152,
+          "z": -0.00020547910005523675
+        }
+      },
+      {
+        "name": "tail_rotor",
+        "maxThrust": 3600,
+        "forcePotential": {
+          "x": 3600,
+          "y": 7.993605777301127e-13,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": 72.00000000000279,
+          "y": -12572.517577886581,
+          "z": -2692.6136512756348
+        },
+        "finalThrottle": 1,
+        "thrustImpulseMagnitude": 120.0000062584877,
+        "torqueImpulseMagnitude": 2.400000125169754,
+        "worldPosition": {
+          "x": 0.38846039183808084,
+          "y": 2.455525488850607,
+          "z": -3.6672901420026545
+        },
+        "worldDirection": {
+          "x": 0.9976174125521915,
+          "y": -0.042562093678308995,
+          "z": 0.05429517800311058
+        }
+      }
+    ]
+  },
+  {
+    "frame": 5,
+    "position": {
+      "x": -0.07420893758535385,
+      "y": 0.6566203832626343,
+      "z": -0.00654640793800354
+    },
+    "velocity": {
+      "x": 0.9592506885528564,
+      "y": -0.22247597575187683,
+      "z": 0.04507610201835632
+    },
+    "angularVelocity": {
+      "x": -0.05516817420721054,
+      "y": -1.8431826829910278,
+      "z": -1.2675669193267822
+    },
+    "controllerAngularVelocity": {
+      "x": -0.03792005777359009,
+      "y": -1.4331203699111938,
+      "z": -1.044502854347229
+    },
+    "droneTune": {
+      "controlMode": "VELOCITY",
+      "maxYawRate": 2.4,
+      "maxHorizSpeed": 36,
+      "maxVertSpeed": 11,
+      "maxTiltAngle": 0.62,
+      "airDragFactor": 0.18,
+      "TILT_P": 16,
+      "TILT_D": 3.4,
+      "YAW_VEL_P": 5.5,
+      "HORIZ_VEL_P": 1.3,
+      "VERT_VEL_P": 2.4
+    },
+    "flightTune": null,
+    "chassisClearance": 1.0962954853573565,
+    "chassisContacts": 0,
+    "contacts": [
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3e-323,
+        "otherBodyHandle": 1.5e-323,
+        "attachedPart": "pylon_r",
+        "otherBodyPosition": {
+          "x": -0.8956151604652405,
+          "y": 1.7238434553146362,
+          "z": -0.3085947334766388
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2.5e-323,
+        "otherBodyHandle": 1e-323,
+        "attachedPart": "pylon_l",
+        "otherBodyPosition": {
+          "x": 1.0247235298156738,
+          "y": 1.4914917945861816,
+          "z": 0.010309562087059021
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 2e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.07420893758535385,
+          "y": 0.6566203832626343,
+          "z": -0.00654640793800354
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 3.5e-323,
+        "otherBodyHandle": 2e-323,
+        "attachedPart": "door_fl",
+        "otherBodyPosition": {
+          "x": 0.6144279837608337,
+          "y": 1.6380054950714111,
+          "z": 0.6198775768280029
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 1.5e-323,
+        "otherColliderHandle": 4e-323,
+        "otherBodyHandle": 2.5e-323,
+        "attachedPart": "door_fr",
+        "otherBodyPosition": {
+          "x": -0.6787959337234497,
+          "y": 1.7944918870925903,
+          "z": 0.40511462092399597
+        },
+        "otherBodyUserData": {
+          "ecctrl": {
+            "excludeVehicleRay": true
+          }
+        },
+        "otherCollisionGroups": 196605,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      },
+      {
+        "chassisColliderHandle": 2e-323,
+        "otherColliderHandle": 1.5e-323,
+        "otherBodyHandle": 5e-324,
+        "attachedPart": null,
+        "otherBodyPosition": {
+          "x": -0.07420893758535385,
+          "y": 0.6566203832626343,
+          "z": -0.00654640793800354
+        },
+        "otherBodyUserData": null,
+        "otherCollisionGroups": 4294967295,
+        "manifoldContacts": 0,
+        "solverContacts": 0,
+        "contactImpulse": 0
+      }
+    ],
+    "input": {
+      "forward": false,
+      "backward": false,
+      "steerLeft": false,
+      "steerRight": false,
+      "brake": true,
+      "throttleUp": false,
+      "throttleDown": false,
+      "yawLeft": false,
+      "yawRight": false,
+      "pitchForward": false,
+      "pitchBackward": false,
+      "rollLeft": false,
+      "rollRight": false,
+      "strafeLeft": false,
+      "strafeRight": false,
+      "ascend": false,
+      "descend": false,
+      "boost": false,
+      "throttle": 0,
+      "joystickL": {
+        "x": 0,
+        "y": 0
+      },
+      "joystickR": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "wheels": [
+      {
+        "name": "wheel_fl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.08606297637285473,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_fr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.08979366048122336,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rl",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.07273072044644123,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "name": "wheel_rr",
+        "contact": false,
+        "compression": 0,
+        "attachmentError": 0.07507417848573106,
+        "hitPosition": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "mass": 541,
+    "centerOfMass": {
+      "x": 0.002365988912060857,
+      "y": 1.072051763534546,
+      "z": -0.18763400614261627
+    },
+    "principalInertia": {
+      "x": 790.36865234375,
+      "y": 811.8482055664062,
+      "z": 148.372802734375
+    },
+    "propellers": [
+      {
+        "name": "main_rotor",
+        "maxThrust": 19500,
+        "forcePotential": {
+          "x": 0,
+          "y": 19500,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": -1708.8631197810173,
+          "y": 4290,
+          "z": -46.13678378518671
+        },
+        "finalThrottle": 0.28418649656650197,
+        "thrustImpulseMagnitude": 184.72123240218886,
+        "torqueImpulseMagnitude": 40.63867112848155,
+        "worldPosition": {
+          "x": 0.14273417685424158,
+          "y": 3.006265942274843,
+          "z": -0.09801395849837588
+        },
+        "worldDirection": {
+          "x": 0.07736682341538749,
+          "y": 0.9970017160841054,
+          "z": 0.0013974118796883108
+        }
+      },
+      {
+        "name": "tail_rotor",
+        "maxThrust": 3600,
+        "forcePotential": {
+          "x": 3600,
+          "y": 7.993605777301127e-13,
+          "z": 0
+        },
+        "torquePotential": {
+          "x": 72.00000000000279,
+          "y": -12572.517577886581,
+          "z": -2692.6136512756348
+        },
+        "finalThrottle": 1,
+        "thrustImpulseMagnitude": 120.00000625848772,
+        "torqueImpulseMagnitude": 2.4000001251697545,
+        "worldPosition": {
+          "x": 0.6039182674891573,
+          "y": 2.433827065093565,
+          "z": -3.645861611564819
+        },
+        "worldDirection": {
+          "x": 0.991801453226936,
+          "y": -0.07710611646975832,
+          "z": 0.1019044855729624
+        }
+      }
+    ]
+  }
+]

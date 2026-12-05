@@ -1,0 +1,1030 @@
+{
+  "delay": 0,
+  "position": {
+    "x": 0,
+    "y": 0.6499999761581421,
+    "z": 0
+  },
+  "velocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "angularVelocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "chassisClearance": 1.199999976158142,
+  "chassisContacts": 0,
+  "contacts": [
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3.5e-323,
+      "otherBodyHandle": 2e-323,
+      "attachedPart": "door_fl",
+      "otherBodyPosition": {
+        "x": 0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 4e-323,
+      "otherBodyHandle": 2.5e-323,
+      "attachedPart": "door_fr",
+      "otherBodyPosition": {
+        "x": -0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 2e-323,
+      "otherColliderHandle": 1.5e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    }
+  ],
+  "input": {
+    "forward": false,
+    "backward": false,
+    "steerLeft": false,
+    "steerRight": false,
+    "brake": true,
+    "throttleUp": false,
+    "throttleDown": false,
+    "yawLeft": false,
+    "yawRight": false,
+    "pitchForward": false,
+    "pitchBackward": false,
+    "rollLeft": false,
+    "rollRight": false,
+    "strafeLeft": false,
+    "strafeRight": false,
+    "ascend": false,
+    "descend": false,
+    "boost": false,
+    "throttle": 0,
+    "joystickL": {
+      "x": 0,
+      "y": 0
+    },
+    "joystickR": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "wheels": [
+    {
+      "name": "wheel_fl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.055999600511017975
+    },
+    {
+      "name": "wheel_fr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.05737628358919395
+    },
+    {
+      "name": "wheel_rl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.04369820166218153
+    },
+    {
+      "name": "wheel_rr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.045448988164334674
+    }
+  ],
+  "propellers": [
+    {
+      "name": "main_rotor",
+      "maxThrust": 19500,
+      "finalThrottle": 0.2731661017126247,
+      "thrustImpulseMagnitude": 45.277283819480026,
+      "torqueImpulseMagnitude": 9.961002440285606
+    },
+    {
+      "name": "tail_rotor",
+      "maxThrust": 3600,
+      "finalThrottle": 1,
+      "thrustImpulseMagnitude": 30.600001662969593,
+      "torqueImpulseMagnitude": 0.6120000332593918
+    }
+  ]
+}
+{
+  "delay": 100,
+  "position": {
+    "x": 0,
+    "y": 0.6499999761581421,
+    "z": 0
+  },
+  "velocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "angularVelocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "chassisClearance": 1.199999976158142,
+  "chassisContacts": 0,
+  "contacts": [
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3.5e-323,
+      "otherBodyHandle": 2e-323,
+      "attachedPart": "door_fl",
+      "otherBodyPosition": {
+        "x": 0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 4e-323,
+      "otherBodyHandle": 2.5e-323,
+      "attachedPart": "door_fr",
+      "otherBodyPosition": {
+        "x": -0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 2e-323,
+      "otherColliderHandle": 1.5e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    }
+  ],
+  "input": {
+    "forward": false,
+    "backward": false,
+    "steerLeft": false,
+    "steerRight": false,
+    "brake": true,
+    "throttleUp": false,
+    "throttleDown": false,
+    "yawLeft": false,
+    "yawRight": false,
+    "pitchForward": false,
+    "pitchBackward": false,
+    "rollLeft": false,
+    "rollRight": false,
+    "strafeLeft": false,
+    "strafeRight": false,
+    "ascend": false,
+    "descend": false,
+    "boost": false,
+    "throttle": 0,
+    "joystickL": {
+      "x": 0,
+      "y": 0
+    },
+    "joystickR": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "wheels": [
+    {
+      "name": "wheel_fl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.055999600511017975
+    },
+    {
+      "name": "wheel_fr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.05737628358919395
+    },
+    {
+      "name": "wheel_rl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.04369820166218153
+    },
+    {
+      "name": "wheel_rr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.045448988164334674
+    }
+  ],
+  "propellers": [
+    {
+      "name": "main_rotor",
+      "maxThrust": 19500,
+      "finalThrottle": 0.2731661017126247,
+      "thrustImpulseMagnitude": 45.277283819480026,
+      "torqueImpulseMagnitude": 9.961002440285606
+    },
+    {
+      "name": "tail_rotor",
+      "maxThrust": 3600,
+      "finalThrottle": 1,
+      "thrustImpulseMagnitude": 30.600001662969593,
+      "torqueImpulseMagnitude": 0.6120000332593918
+    }
+  ]
+}
+{
+  "delay": 250,
+  "position": {
+    "x": 0,
+    "y": 0.6499999761581421,
+    "z": 0
+  },
+  "velocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "angularVelocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "chassisClearance": 1.199999976158142,
+  "chassisContacts": 0,
+  "contacts": [
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3.5e-323,
+      "otherBodyHandle": 2e-323,
+      "attachedPart": "door_fl",
+      "otherBodyPosition": {
+        "x": 0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 4e-323,
+      "otherBodyHandle": 2.5e-323,
+      "attachedPart": "door_fr",
+      "otherBodyPosition": {
+        "x": -0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 2e-323,
+      "otherColliderHandle": 1.5e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    }
+  ],
+  "input": {
+    "forward": false,
+    "backward": false,
+    "steerLeft": false,
+    "steerRight": false,
+    "brake": true,
+    "throttleUp": false,
+    "throttleDown": false,
+    "yawLeft": false,
+    "yawRight": false,
+    "pitchForward": false,
+    "pitchBackward": false,
+    "rollLeft": false,
+    "rollRight": false,
+    "strafeLeft": false,
+    "strafeRight": false,
+    "ascend": false,
+    "descend": false,
+    "boost": false,
+    "throttle": 0,
+    "joystickL": {
+      "x": 0,
+      "y": 0
+    },
+    "joystickR": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "wheels": [
+    {
+      "name": "wheel_fl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.055999600511017975
+    },
+    {
+      "name": "wheel_fr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.05737628358919395
+    },
+    {
+      "name": "wheel_rl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.04369820166218153
+    },
+    {
+      "name": "wheel_rr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.045448988164334674
+    }
+  ],
+  "propellers": [
+    {
+      "name": "main_rotor",
+      "maxThrust": 19500,
+      "finalThrottle": 0.2731661017126247,
+      "thrustImpulseMagnitude": 45.277283819480026,
+      "torqueImpulseMagnitude": 9.961002440285606
+    },
+    {
+      "name": "tail_rotor",
+      "maxThrust": 3600,
+      "finalThrottle": 1,
+      "thrustImpulseMagnitude": 30.600001662969593,
+      "torqueImpulseMagnitude": 0.6120000332593918
+    }
+  ]
+}
+{
+  "delay": 500,
+  "position": {
+    "x": 0,
+    "y": 0.6499999761581421,
+    "z": 0
+  },
+  "velocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "angularVelocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "chassisClearance": 1.199999976158142,
+  "chassisContacts": 0,
+  "contacts": [
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3.5e-323,
+      "otherBodyHandle": 2e-323,
+      "attachedPart": "door_fl",
+      "otherBodyPosition": {
+        "x": 0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 4e-323,
+      "otherBodyHandle": 2.5e-323,
+      "attachedPart": "door_fr",
+      "otherBodyPosition": {
+        "x": -0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 2e-323,
+      "otherColliderHandle": 1.5e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    }
+  ],
+  "input": {
+    "forward": false,
+    "backward": false,
+    "steerLeft": false,
+    "steerRight": false,
+    "brake": true,
+    "throttleUp": false,
+    "throttleDown": false,
+    "yawLeft": false,
+    "yawRight": false,
+    "pitchForward": false,
+    "pitchBackward": false,
+    "rollLeft": false,
+    "rollRight": false,
+    "strafeLeft": false,
+    "strafeRight": false,
+    "ascend": false,
+    "descend": false,
+    "boost": false,
+    "throttle": 0,
+    "joystickL": {
+      "x": 0,
+      "y": 0
+    },
+    "joystickR": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "wheels": [
+    {
+      "name": "wheel_fl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.055999600511017975
+    },
+    {
+      "name": "wheel_fr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.05737628358919395
+    },
+    {
+      "name": "wheel_rl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.04369820166218153
+    },
+    {
+      "name": "wheel_rr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.045448988164334674
+    }
+  ],
+  "propellers": [
+    {
+      "name": "main_rotor",
+      "maxThrust": 19500,
+      "finalThrottle": 0.2731661017126247,
+      "thrustImpulseMagnitude": 45.277283819480026,
+      "torqueImpulseMagnitude": 9.961002440285606
+    },
+    {
+      "name": "tail_rotor",
+      "maxThrust": 3600,
+      "finalThrottle": 1,
+      "thrustImpulseMagnitude": 30.600001662969593,
+      "torqueImpulseMagnitude": 0.6120000332593918
+    }
+  ]
+}
+{
+  "delay": 1000,
+  "position": {
+    "x": 0,
+    "y": 0.6499999761581421,
+    "z": 0
+  },
+  "velocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "angularVelocity": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "chassisClearance": 1.199999976158142,
+  "chassisContacts": 0,
+  "contacts": [
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3.5e-323,
+      "otherBodyHandle": 2e-323,
+      "attachedPart": "door_fl",
+      "otherBodyPosition": {
+        "x": 0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 4e-323,
+      "otherBodyHandle": 2.5e-323,
+      "attachedPart": "door_fr",
+      "otherBodyPosition": {
+        "x": -0.6600000262260437,
+        "y": 1.709999918937683,
+        "z": 0.5199999809265137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 2e-323,
+      "otherColliderHandle": 1.5e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0,
+        "y": 0.6499999761581421,
+        "z": 0
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    }
+  ],
+  "input": {
+    "forward": false,
+    "backward": false,
+    "steerLeft": false,
+    "steerRight": false,
+    "brake": true,
+    "throttleUp": false,
+    "throttleDown": false,
+    "yawLeft": false,
+    "yawRight": false,
+    "pitchForward": false,
+    "pitchBackward": false,
+    "rollLeft": false,
+    "rollRight": false,
+    "strafeLeft": false,
+    "strafeRight": false,
+    "ascend": false,
+    "descend": false,
+    "boost": false,
+    "throttle": 0,
+    "joystickL": {
+      "x": 0,
+      "y": 0
+    },
+    "joystickR": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "wheels": [
+    {
+      "name": "wheel_fl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.055999600511017975
+    },
+    {
+      "name": "wheel_fr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.05737628358919395
+    },
+    {
+      "name": "wheel_rl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.04369820166218153
+    },
+    {
+      "name": "wheel_rr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.045448988164334674
+    }
+  ],
+  "propellers": [
+    {
+      "name": "main_rotor",
+      "maxThrust": 19500,
+      "finalThrottle": 0.2731661017126247,
+      "thrustImpulseMagnitude": 45.277283819480026,
+      "torqueImpulseMagnitude": 9.961002440285606
+    },
+    {
+      "name": "tail_rotor",
+      "maxThrust": 3600,
+      "finalThrottle": 1,
+      "thrustImpulseMagnitude": 30.600001662969593,
+      "torqueImpulseMagnitude": 0.6120000332593918
+    }
+  ]
+}
+{
+  "delay": 2000,
+  "position": {
+    "x": 0.1430830955505371,
+    "y": 0.767245888710022,
+    "z": -0.31194600462913513
+  },
+  "velocity": {
+    "x": 3.2231674194335938,
+    "y": -0.9176129102706909,
+    "z": 1.5539989471435547
+  },
+  "angularVelocity": {
+    "x": -1.0576199293136597,
+    "y": -5.554290294647217,
+    "z": -1.8912312984466553
+  },
+  "chassisClearance": 0.03395759096708051,
+  "chassisContacts": 0,
+  "contacts": [
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2.5e-323,
+      "otherBodyHandle": 1e-323,
+      "attachedPart": "pylon_l",
+      "otherBodyPosition": {
+        "x": 0.7067136764526367,
+        "y": 1.125119686126709,
+        "z": 0.8974168300628662
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3e-323,
+      "otherBodyHandle": 1.5e-323,
+      "attachedPart": "pylon_r",
+      "otherBodyPosition": {
+        "x": 0.7270932197570801,
+        "y": 1.859139323234558,
+        "z": -0.9233162999153137
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 2e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0.1430830955505371,
+        "y": 0.767245888710022,
+        "z": -0.31194600462913513
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 3.5e-323,
+      "otherBodyHandle": 2e-323,
+      "attachedPart": "door_fl",
+      "otherBodyPosition": {
+        "x": 0.16055864095687866,
+        "y": 1.6147807836532593,
+        "z": 0.7427079677581787
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 1.5e-323,
+      "otherColliderHandle": 4e-323,
+      "otherBodyHandle": 2.5e-323,
+      "attachedPart": "door_fr",
+      "otherBodyPosition": {
+        "x": 0.1742403507232666,
+        "y": 2.1090545654296875,
+        "z": -0.4830162823200226
+      },
+      "otherBodyUserData": {
+        "ecctrl": {
+          "excludeVehicleRay": true
+        }
+      },
+      "otherCollisionGroups": 196605,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    },
+    {
+      "chassisColliderHandle": 2e-323,
+      "otherColliderHandle": 1.5e-323,
+      "otherBodyHandle": 5e-324,
+      "attachedPart": null,
+      "otherBodyPosition": {
+        "x": 0.1430830955505371,
+        "y": 0.767245888710022,
+        "z": -0.31194600462913513
+      },
+      "otherBodyUserData": null,
+      "otherCollisionGroups": 4294967295,
+      "manifoldContacts": 0,
+      "solverContacts": 0,
+      "contactImpulse": 0
+    }
+  ],
+  "input": {
+    "forward": false,
+    "backward": false,
+    "steerLeft": false,
+    "steerRight": false,
+    "brake": false,
+    "throttleUp": false,
+    "throttleDown": false,
+    "yawLeft": false,
+    "yawRight": false,
+    "pitchForward": false,
+    "pitchBackward": false,
+    "rollLeft": false,
+    "rollRight": false,
+    "strafeLeft": false,
+    "strafeRight": false,
+    "ascend": false,
+    "descend": false,
+    "boost": false,
+    "throttle": 0,
+    "joystickL": {
+      "x": 0,
+      "y": 0
+    },
+    "joystickR": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "wheels": [
+    {
+      "name": "wheel_fl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.18022102574928395
+    },
+    {
+      "name": "wheel_fr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.3252655098587189
+    },
+    {
+      "name": "wheel_rl",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.1355054241259848
+    },
+    {
+      "name": "wheel_rr",
+      "contact": false,
+      "compression": 0,
+      "attachmentError": 0.30831083405637466
+    }
+  ],
+  "propellers": [
+    {
+      "name": "main_rotor",
+      "maxThrust": 19500,
+      "finalThrottle": 0.3918484090961806,
+      "thrustImpulseMagnitude": 254.701479196234,
+      "torqueImpulseMagnitude": 56.03432542317148
+    },
+    {
+      "name": "tail_rotor",
+      "maxThrust": 3600,
+      "finalThrottle": 1,
+      "thrustImpulseMagnitude": 120.00000625848769,
+      "torqueImpulseMagnitude": 2.400000125169754
+    }
+  ]
+}
