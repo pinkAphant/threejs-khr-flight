@@ -12,9 +12,7 @@ export function applyTestPadRoll(
   const left = Boolean(input.rollLeft || buttons.rollLeft);
   const right = Boolean(input.rollRight || buttons.rollRight);
   const allowRoll = mode !== 'FLIGHT' || !grounded;
-  return {
-    ...input,
-    rollLeft: allowRoll && left && !right,
-    rollRight: allowRoll && right && !left,
-  };
+  input.rollLeft = allowRoll && left && !right;
+  input.rollRight = allowRoll && right && !left;
+  return input;
 }

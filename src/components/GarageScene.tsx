@@ -24,7 +24,7 @@ const LazyTestPadSceneLayer = React.lazy(() => import('./TestPadSceneLayer'));
 export type PaintToolMode = 'face' | 'island' | 'brush' | 'fill' | 'wheel' | 'hole' | 'eyedropper';
 
 export interface GarageSceneProps {
-  dcStyle?: boolean;
+  kolmoStyle?: boolean;
   mode: GarageMode;
   envMode: FlightEnvironmentMode;
   tailRotorOut: boolean;
@@ -58,7 +58,7 @@ function applyAxisAngle(node: THREE.Object3D, axis: [number, number, number], an
 }
 
 const SceneInner: React.FC<GarageSceneProps> = ({
-  dcStyle = false, mode, envMode, tailRotorOut, rig, testRig, paintSession, paintWireframe = false,
+  kolmoStyle = false, mode, envMode, tailRotorOut, rig, testRig, paintSession, paintWireframe = false,
   doorsOpen, flipped, xray, showPhysicsOverlays, showIkDots, steerSweep, throttlePulse,
   fireSlugNonce = 0, resetPadNonce = 0, testTelemetryRef, selectedPartName, onSelectPart,
   onToggleDoors, onPartOffsetCommit, paintTool, brushThrough, activePaintPartId, brushRadiusM,
@@ -333,10 +333,10 @@ const SceneInner: React.FC<GarageSceneProps> = ({
 
   return (
     <>
-      <color attach="background" args={[dcStyle ? '#06080e' : '#101115']} />
-      <ambientLight intensity={dcStyle ? 0.65 : 0.78} />
-      <directionalLight position={[10, 18, 12]} intensity={dcStyle ? 1.9 : 1.45} castShadow shadow-mapSize={[1024, 1024]} />
-      <directionalLight position={[-10, 6, -10]} color={dcStyle ? '#bae6fd' : '#ffffff'} intensity={dcStyle ? 0.7 : 0.52} />
+      <color attach="background" args={[kolmoStyle ? '#06080e' : '#101115']} />
+      <ambientLight intensity={kolmoStyle ? 0.65 : 0.78} />
+      <directionalLight position={[10, 18, 12]} intensity={kolmoStyle ? 1.9 : 1.45} castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[-10, 6, -10]} color={kolmoStyle ? '#bae6fd' : '#ffffff'} intensity={kolmoStyle ? 0.7 : 0.52} />
       {mode !== 'test' && (
         <Grid args={[24, 24]} cellSize={0.5} cellThickness={0.5} cellColor="#27272a" sectionSize={2} sectionThickness={1} sectionColor="#3f3f46" fadeDistance={22} position={[0, 0.001, 0]} />
       )}
@@ -367,7 +367,7 @@ const SceneInner: React.FC<GarageSceneProps> = ({
             onDoubleClick={(e) => { e.stopPropagation(); onToggleDoors(); }}
           >
             <primitive object={rig.root} />
-            {dcStyle && <KolmoEdgeOverlay root={rig.root} />}
+            {kolmoStyle && <KolmoEdgeOverlay root={rig.root} />}
             <PhysicsOverlays rig={rig} showPhysicsOverlays={showPhysicsOverlays} showIkDots={showIkDots} throttlePulse={throttlePulse} />
             {selectedObj && (
               <TransformControls
@@ -386,21 +386,23 @@ const SceneInner: React.FC<GarageSceneProps> = ({
 
       {mode === 'paint' && paintSession && (
         <group>
-          <primitive
-            object={paintSession.mesh}
-            onPointerDown={(e: ThreeEvent<PointerEvent>) => applyPaintAtEvent(e, true)}
-            onPointerMove={(e: ThreeEvent<PointerEvent>) => { updateHoverTri(e); applyPaintAtEvent(e, false); }}
-            onPointerUp={() => {
-              const wasPainting = paintingRef.current;
-              stopPainting();
-              if (wasPainting) onPaintMutated();
-            }}
-            onPointerLeave={() => {
-              stopPainting();
-              if (hoverLoopRef.current) hoverLoopRef.current.visible = false;
-              if (hoverFillRef.current) hoverFillRef.current.visible = false;
-            }}
-          />
+          <Bvh firstHitOnly>
+            <primitive
+              object={paintSession.mesh}
+              onPointerDown={(e: ThreeEvent<PointerEvent>) => applyPaintAtEvent(e, true)}
+              onPointerMove={(e: ThreeEvent<PointerEvent>) => { updateHoverTri(e); applyPaintAtEvent(e, false); }}
+              onPointerUp={() => {
+                const wasPainting = paintingRef.current;
+                stopPainting();
+                if (wasPainting) onPaintMutated();
+              }}
+              onPointerLeave={() => {
+                stopPainting();
+                if (hoverLoopRef.current) hoverLoopRef.current.visible = false;
+                if (hoverFillRef.current) hoverFillRef.current.visible = false;
+              }}
+            />
+          </Bvh>
           {paintWireframe && (
             <mesh geometry={paintSession.geometry} raycast={() => {}} renderOrder={1}>
               <meshBasicMaterial color="#09090b" wireframe transparent opacity={0.42} depthWrite={false} />

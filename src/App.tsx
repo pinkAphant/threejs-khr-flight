@@ -60,7 +60,7 @@ export default function App() {
   const [mode, setMode] = useState<GarageMode>('build');
   const [testSource, setTestSource] = useState<'procedural' | 'imported' | 'traced'>('procedural');
   const testTelemetryRef = useRef<HTMLSpanElement>(null);
-  const [dcStyle, setDcStyle] = useState(false);
+  const [kolmoStyle, setKolmoStyle] = useState(false);
   const [groundLoadout, setGroundLoadout] = useState<VehicleLoadout>(DEFAULT_LOADOUT);
   const [envMode, setEnvMode] = useState<FlightEnvironmentMode>(ARCHETYPE_SPECS[DEFAULT_LOADOUT.archetype].defaultEnv);
   const [tailRotorOut, setTailRotorOut] = useState(false);
@@ -296,7 +296,7 @@ export default function App() {
       onDragLeave={() => { dragDepthRef.current = Math.max(0, dragDepthRef.current - 1); if (dragDepthRef.current === 0) setDragOver(false); }}
       onDrop={(e) => { e.preventDefault(); dragDepthRef.current = 0; setDragOver(false); const f = e.dataTransfer.files?.[0]; if (f) handleUploadFile(f, mode === 'trace' ? 'trace' : 'paint'); }}
     >
-      <GarageHeader mode={mode} dcStyle={dcStyle} forwardAxis={forwardAxis} exporting={exporting} lastValidation={lastValidation} onSetMode={(m) => { setMode(m); if (m === 'trace' && !trace.guide) trace.useProceduralAsGuide(); }} onToggleDcStyle={() => setDcStyle((v) => !v)} onSetForwardAxis={setForwardAxis} onExportGlb={handleExportGlb} />
+      <GarageHeader mode={mode} kolmoStyle={kolmoStyle} forwardAxis={forwardAxis} exporting={exporting} lastValidation={lastValidation} onSetMode={(m) => { setMode(m); if (m === 'trace' && !trace.guide) trace.useProceduralAsGuide(); }} onToggleKolmoStyle={() => setKolmoStyle((v) => !v)} onSetForwardAxis={setForwardAxis} onExportGlb={handleExportGlb} />
 
       <div className="relative flex-1 min-h-0 flex">
         {statusMessage && (
@@ -314,7 +314,7 @@ export default function App() {
           </button>
         )}
         <GarageScene
-          dcStyle={dcStyle} testTelemetryRef={testTelemetryRef} mode={mode} envMode={envMode} tailRotorOut={tailRotorOut} rig={rig} testRig={activeTestRig}
+          kolmoStyle={kolmoStyle} testTelemetryRef={testTelemetryRef} mode={mode} envMode={envMode} tailRotorOut={tailRotorOut} rig={rig} testRig={activeTestRig}
           paintSession={paintSessionRef.current} paintWireframe={paintWireframe} doorsOpen={doorsOpen} flipped={flipped} xray={xray}
           showPhysicsOverlays={showPhysicsOverlays} showIkDots={showIkDots} steerSweep={steerSweep} throttlePulse={throttlePulse}
           fireSlugNonce={fireSlugNonce} resetPadNonce={resetPadNonce} selectedPartName={selectedPartName} onSelectPart={setSelectedPartName}

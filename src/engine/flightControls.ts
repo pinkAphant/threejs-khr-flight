@@ -27,19 +27,33 @@ export type FlightKeyControl =
   | 'c';
 
 export const ZERO_STICK = { x: 0, y: 0 };
+const STICK_L = { x: 0, y: 0 };
+const STICK_R = { x: 0, y: 0 };
+const MOVEMENT_STATE: FlightVehicleInput = {
+  joystickL: STICK_L,
+  joystickR: STICK_R,
+};
 
 /** Explicitly clears ecctrl's persistent absolute-throttle channel on a ground reset. */
 export const GROUND_RESET_MOVEMENT: FlightVehicleInput = {
   throttle: undefined,
   throttleUp: false,
   throttleDown: false,
+  joystickL: { x: 0, y: 0 },
+  joystickR: { x: 0, y: 0 },
 };
 
-function deadzoneStick(x: number, y: number, dz = 0.08): { x: number; y: number } {
+function writeDeadzoneStick(out: { x: number; y: number }, x: number, y: number, dz = 0.08): { x: number; y: number } {
   const r = Math.hypot(x, y);
-  if (r <= dz) return ZERO_STICK;
+  if (r <= dz) {
+    out.x = 0;
+    out.y = 0;
+    return out;
+  }
   const s = (Math.min(1, r) - dz) / ((1 - dz) * r);
-  return { x: x * s, y: y * s };
+  out.x = x * s;
+  out.y = y * s;
+  return out;
 }
 
 /** Resolves a digital axis so opposed inputs cancel instead of double-actuating. */
@@ -54,11 +68,20 @@ export function buildFlightMovement(
   stick: { x: number; y: number } = ZERO_STICK,
   buttons: Partial<Record<TestPadButton, boolean>> = {}
 ): FlightVehicleInput {
-  const j = deadzoneStick(stick.x, stick.y);
+  STICK_L.x = 0;
+  STICK_L.y = 0;
+  const j = writeDeadzoneStick(STICK_R, stick.x, stick.y);
   const boostBtn = exclusive(k.shift || Boolean(buttons.boost), k.c || Boolean(buttons.brake));
   const brakeBtn = exclusive(k.c || Boolean(buttons.brake), k.shift || Boolean(buttons.boost));
   const yawLeft = exclusive(k.q || Boolean(buttons.yawLeft), k.e || Boolean(buttons.yawRight));
   const yawRight = exclusive(k.e || Boolean(buttons.yawRight), k.q || Boolean(buttons.yawLeft));
+
+  MOVEMENT_STATE.throttle = undefined;
+  MOVEMENT_STATE.joystickL = STICK_L;
+  MOVEMENT_STATE.joystickR = j;
+  MOVEMENT_STATE.boost = boostBtn;
+  MOVEMENT_STATE.yawLeft = yawLeft;
+  MOVEMENT_STATE.yawRight = yawRight;
 
   if (mode === '6DOF') {
     const forward = exclusive(k.w, k.s);
@@ -70,24 +93,22 @@ export function buildFlightMovement(
     // command, and neither path can request descend and brake in the same tick.
     const descend = Boolean(k.c && !k.space && !hasHorizontal);
     const brake = Boolean(buttons.brake && !k.c && !k.space && !hasHorizontal);
-    return {
-      forward,
-      backward,
-      strafeLeft,
-      strafeRight,
-      ascend: exclusive(k.space, k.c),
-      descend,
-      brake,
-      yawLeft,
-      yawRight,
-      pitchForward: exclusive(k.down, k.up),
-      pitchBackward: exclusive(k.up, k.down),
-      rollLeft: exclusive(k.left, k.right),
-      rollRight: exclusive(k.right, k.left),
-      boost: boostBtn,
-      joystickL: ZERO_STICK,
-      joystickR: j,
-    };
+    MOVEMENT_STATE.forward = forward;
+    MOVEMENT_STATE.backward = backward;
+    MOVEMENT_STATE.steerLeft = false;
+    MOVEMENT_STATE.steerRight = false;
+    MOVEMENT_STATE.strafeLeft = strafeLeft;
+    MOVEMENT_STATE.strafeRight = strafeRight;
+    MOVEMENT_STATE.ascend = exclusive(k.space, k.c);
+    MOVEMENT_STATE.descend = descend;
+    MOVEMENT_STATE.brake = brake;
+    MOVEMENT_STATE.throttleUp = false;
+    MOVEMENT_STATE.throttleDown = false;
+    MOVEMENT_STATE.pitchForward = exclusive(k.down, k.up);
+    MOVEMENT_STATE.pitchBackward = exclusive(k.up, k.down);
+    MOVEMENT_STATE.rollLeft = exclusive(k.left, k.right);
+    MOVEMENT_STATE.rollRight = exclusive(k.right, k.left);
+    return MOVEMENT_STATE;
   }
 
   const throttleUp = exclusive(k.space || boostBtn, brakeBtn);
@@ -97,43 +118,34 @@ export function buildFlightMovement(
   const rollLeft = exclusive(k.a || k.left, k.d || k.right);
   const rollRight = exclusive(k.d || k.right, k.a || k.left);
 
+  MOVEMENT_STATE.strafeLeft = false;
+  MOVEMENT_STATE.strafeRight = false;
+  MOVEMENT_STATE.ascend = false;
+  MOVEMENT_STATE.descend = false;
+  MOVEMENT_STATE.throttleUp = throttleUp;
+  MOVEMENT_STATE.throttleDown = throttleDown;
+
   if (mode === 'FLIGHT') {
-    return {
-      forward: grounded && throttleUp,
-      backward: false,
-      steerLeft: grounded && exclusive(k.q || k.a, k.e || k.d),
-      steerRight: grounded && exclusive(k.e || k.d, k.q || k.a),
-      brake: grounded && throttleDown,
-      throttleUp,
-      throttleDown,
-      yawLeft,
-      yawRight,
-      pitchBackward,
-      pitchForward,
-      rollLeft: !grounded && rollLeft,
-      rollRight: !grounded && rollRight,
-      boost: boostBtn,
-      joystickL: ZERO_STICK,
-      joystickR: j,
-    };
+    MOVEMENT_STATE.forward = grounded && throttleUp;
+    MOVEMENT_STATE.backward = false;
+    MOVEMENT_STATE.steerLeft = grounded && exclusive(k.q || k.a, k.e || k.d);
+    MOVEMENT_STATE.steerRight = grounded && exclusive(k.e || k.d, k.q || k.a);
+    MOVEMENT_STATE.brake = grounded && throttleDown;
+    MOVEMENT_STATE.pitchBackward = pitchBackward;
+    MOVEMENT_STATE.pitchForward = pitchForward;
+    MOVEMENT_STATE.rollLeft = !grounded && rollLeft;
+    MOVEMENT_STATE.rollRight = !grounded && rollRight;
+    return MOVEMENT_STATE;
   }
 
-  return {
-    forward: grounded && exclusive(k.w || k.up, k.s || k.down),
-    backward: grounded && exclusive(k.s || k.down, k.w || k.up),
-    steerLeft: grounded && exclusive(k.a, k.d),
-    steerRight: grounded && exclusive(k.d, k.a),
-    brake: grounded && throttleDown,
-    throttleUp,
-    throttleDown,
-    yawLeft,
-    yawRight,
-    pitchForward,
-    pitchBackward,
-    rollLeft,
-    rollRight,
-    boost: boostBtn,
-    joystickL: ZERO_STICK,
-    joystickR: j,
-  };
+  MOVEMENT_STATE.forward = grounded && exclusive(k.w || k.up, k.s || k.down);
+  MOVEMENT_STATE.backward = grounded && exclusive(k.s || k.down, k.w || k.up);
+  MOVEMENT_STATE.steerLeft = grounded && exclusive(k.a, k.d);
+  MOVEMENT_STATE.steerRight = grounded && exclusive(k.d, k.a);
+  MOVEMENT_STATE.brake = grounded && throttleDown;
+  MOVEMENT_STATE.pitchForward = pitchForward;
+  MOVEMENT_STATE.pitchBackward = pitchBackward;
+  MOVEMENT_STATE.rollLeft = rollLeft;
+  MOVEMENT_STATE.rollRight = rollRight;
+  return MOVEMENT_STATE;
 }

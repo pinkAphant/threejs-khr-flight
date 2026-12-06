@@ -4,19 +4,19 @@ import type { ExportForwardAxis, GarageMode, GlbValidationReport } from '../engi
 
 interface GarageHeaderProps {
   mode: GarageMode;
-  dcStyle?: boolean;
+  kolmoStyle?: boolean;
   forwardAxis: ExportForwardAxis;
   exporting?: boolean;
   lastValidation: GlbValidationReport | null;
   onSetMode: (m: GarageMode) => void;
-  onToggleDcStyle?: () => void;
+  onToggleKolmoStyle?: () => void;
   onSetForwardAxis: (axis: ExportForwardAxis) => void;
   onExportGlb: () => void;
 }
 
 export const GarageHeader: React.FC<GarageHeaderProps> = ({
-  mode, dcStyle = false, forwardAxis, exporting = false, lastValidation,
-  onSetMode, onToggleDcStyle, onSetForwardAxis, onExportGlb,
+  mode, kolmoStyle = false, forwardAxis, exporting = false, lastValidation,
+  onSetMode, onToggleKolmoStyle, onSetForwardAxis, onExportGlb,
 }) => (
   <header className="min-h-10 shrink-0 flex items-center justify-between gap-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] bg-[#09090b] border-b border-zinc-800/80 z-30 overflow-x-auto no-scrollbar">
     <div className="flex items-center gap-2 shrink-0">
@@ -56,11 +56,11 @@ export const GarageHeader: React.FC<GarageHeaderProps> = ({
           {lastValidation.valid ? 'KHR✓' : 'Error'}
         </span>
       )}
-      {onToggleDcStyle && (
+      {onToggleKolmoStyle && (
         <button
-          type="button" onClick={onToggleDcStyle}
+          type="button" onClick={onToggleKolmoStyle}
           className={`touch-target inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-            dcStyle ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 font-semibold' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100'
+            kolmoStyle ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 font-semibold' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100'
           }`}
           title="Toggle Kolmo ink crease rendering"
         >

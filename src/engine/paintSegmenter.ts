@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
+import { acceleratedRaycast, disposeBoundsTree, MeshBVH } from 'three-mesh-bvh';
 import {
   ARCHETYPE_SPECS, DEFAULT_LOADOUT, PAINT_ROLE_OPTIONS,
   type PaintPartEntry, type VehicleArchetypeId, type VehicleSemanticRole,
@@ -825,7 +825,9 @@ export function buildPaintSessionFromObject(
   geometry.computeBoundingBox(); geometry.computeBoundingSphere();
 
   const bvh = triCount > 0 ? new MeshBVH(geometry, { indirect: true }) : undefined;
-  (geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH }).boundsTree = bvh;
+  const bvhGeo = geometry as THREE.BufferGeometry & { boundsTree?: MeshBVH; disposeBoundsTree?: () => void };
+  bvhGeo.boundsTree = bvh;
+  bvhGeo.disposeBoundsTree = disposeBoundsTree;
 
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: 0.55, metalness: 0.1, flatShading: true,

@@ -154,6 +154,17 @@ export const PhysicsOverlays: React.FC<PhysicsOverlaysProps> = ({
         </group>
       )}
 
+      {rig.vacantSockets && rig.vacantSockets.length > 0 && (
+        <group name="VacantSocketGhosts">
+          {rig.vacantSockets.map((slot) => (
+            <mesh key={`ghost_${slot.name}`} position={slot.position} raycast={() => {}}>
+              <boxGeometry args={slot.size} />
+              <meshBasicMaterial color="#38bdf8" transparent opacity={0.20} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
       {showIkDots && (
         <group name="IkDotsOverlay">
           {rig.ikDots.map((dot) => (

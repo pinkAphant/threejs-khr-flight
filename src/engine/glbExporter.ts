@@ -281,7 +281,7 @@ function buildKhrSpecsForVehicle(
   for (const { tag, cornerMassKg, springK, dampingC } of solvedWheels) {
     const wheel = wheelByName.get(tag.nodeName)!;
     const sk = r2(springK);
-    const dc = r2(dampingC);
+    const dampC = r2(dampingC);
     const maxForce = r2(cornerMassKg * 9.81);
     const maxBrakeTorque = r2(cornerMassKg * 9.81 * wheel.radius);
     const steerAngle = wheel.steer && maxSteerAngle !== undefined ? maxSteerAngle : undefined;
@@ -294,8 +294,8 @@ function buildKhrSpecsForVehicle(
         propulsion: wheel.drive,
         suspensionTravel: wheel.travel,
         suspensionStiffness: sk,
-        suspensionDampingCompression: dc,
-        suspensionDampingRebound: dc,
+        suspensionDampingCompression: dampC,
+        suspensionDampingRebound: dampC,
         ...(wheel.brake ? { maxForce } : {}),
         ...(steerAngle !== undefined ? { maxSteeringAngle: steerAngle } : {}),
       },
@@ -305,7 +305,7 @@ function buildKhrSpecsForVehicle(
           ...wheel,
           rollingResistanceCoef: wheel.drive ? 0.004 : 0.0002,
           springK: sk,
-          dampingC: dc,
+          dampingC: dampC,
           ...(wheel.brake ? { maxBrakeTorque } : {}),
           ...(steerAngle !== undefined ? { maxSteeringAngle: steerAngle } : {}),
         },

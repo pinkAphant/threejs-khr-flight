@@ -194,7 +194,7 @@ function TestPadSim({
           (p.current as { maxThrust?: number }).maxThrust = 0;
           p.current.setThrottle?.(0);
         }
-        v.setMovement({ throttleUp: false, throttleDown: false });
+        v.setMovement(GROUND_RESET_MOVEMENT);
       },
       resetGround: (height = 0.65) => {
         const v = vehicle.current, j = joints.current, body = v?.body;

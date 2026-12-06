@@ -16,6 +16,12 @@ import {
 import { computeCompositeMass, disposeObjectTree, type PartMassItem } from './massInertia';
 import { buildWheelPuckGroup } from './wheelMaker';
 
+export interface VacantSocketPreview {
+  name: string;
+  position: [number, number, number];
+  size: [number, number, number];
+}
+
 export interface BuiltVehicleRig {
   archetype?: VehicleArchetypeId;
   root: THREE.Group;
@@ -33,6 +39,7 @@ export interface BuiltVehicleRig {
   droneTune?: Partial<KhrDroneConfig>;
   flightTune?: Partial<KhrFlightConfig>;
   ikDots: { name: string; position: [number, number, number]; color: number }[];
+  vacantSockets?: VacantSocketPreview[];
   dispose: () => void;
 }
 
@@ -333,6 +340,7 @@ export function buildProceduralVehicle(
   const thrusters: EcctrlPropellerMeta[] = [];
   const chassisColliders: ChassisColliderBox[] = [];
   const ikDots: { name: string; position: [number, number, number]; color: number }[] = [];
+  const vacantSockets: VacantSocketPreview[] = [];
   const massItems: PartMassItem[] = [];
 
   const mats = {
@@ -442,6 +450,7 @@ export function buildProceduralVehicle(
       chassisGroup.add(bGrp);
       registerPart(bGrp, 34, [0, ySeat + 0.15, zSeat]);
       addSocket('Socket_Seat', [xSeat, ySeat + 0.12, zSeat], 0xe879f9);
+      addSocket('IK_Hips_Pilot', [xSeat, ySeat + 0.12, zSeat], 0xe879f9);
       addSocket('IK_Hips_Copilot', [-xSeat, ySeat + 0.12, zSeat], 0xe879f9);
     } else {
       const seats = dual ? [xSeat, -xSeat] : [0];
@@ -457,7 +466,12 @@ export function buildProceduralVehicle(
         }
         chassisGroup.add(sGrp);
         registerPart(sGrp, 18, [sx, ySeat + 0.15, zSeat]);
-        addSocket(idx === 0 ? 'Socket_Seat' : 'IK_Hips_Copilot', [sx, ySeat + 0.12, zSeat], 0xe879f9);
+        if (idx === 0) {
+          addSocket('Socket_Seat', [sx, ySeat + 0.12, zSeat], 0xe879f9);
+          addSocket('IK_Hips_Pilot', [sx, ySeat + 0.12, zSeat], 0xe879f9);
+        } else {
+          addSocket('IK_Hips_Copilot', [sx, ySeat + 0.12, zSeat], 0xe879f9);
+        }
       });
     }
 
@@ -468,8 +482,8 @@ export function buildProceduralVehicle(
     addBox(stick, 'flight_stick_grip', [0.16, 0.05, 0.05], [0, 0.14, 0.02], mats.stick);
     chassisGroup.add(stick);
     registerPart(stick, 4, [stick.position.x, stick.position.y, stick.position.z]);
-    addSocket('IK_Hand_Steer_L', [stick.position.x + 0.07, stick.position.y + 0.14, stick.position.z], 0x38bdf8);
-    addSocket('IK_Hand_Steer_R', [stick.position.x - 0.07, stick.position.y + 0.14, stick.position.z], 0x38bdf8);
+    addSocket('IK_Hand_Yoke_L', [stick.position.x + 0.07, stick.position.y + 0.14, stick.position.z], 0x38bdf8);
+    addSocket('IK_Hand_Yoke_R', [stick.position.x - 0.07, stick.position.y + 0.14, stick.position.z], 0x38bdf8);
     addSocket('Socket_Exit', [1.45, ySeat + 0.2, zSeat], 0x4ade80);
   };
 
@@ -527,15 +541,72 @@ export function buildProceduralVehicle(
     chassisGroup.add(boom);
     registerPart(boom, 95, [0, baseY + 0.72, -2.35 * fS]);
 
-    addBox(chassisGroup, 'tail_fin_v', [0.1, 1.05, 0.52], [0, baseY + 1.12, -3.68 * fS], mats.fin, [-0.22, 0, 0]);
-    addBox(chassisGroup, 'tail_stabilizer_h', [1.15 * wS, 0.06, 0.28], [0, baseY + 0.78, -3.1 * fS], mats.fin);
+    const vFin = new THREE.Group();
+    vFin.name = 'tail_fin_v';
+    vFin.position.set(0, baseY + 1.12, -3.68 * fS);
+    addBox(vFin, 'tail_fin_v_mesh', [0.1, 1.05, 0.52], [0, 0, 0], mats.fin, [-0.22, 0, 0]);
+    chassisGroup.add(vFin);
+    registerPart(vFin, 18, [0, baseY + 1.12, -3.68 * fS], true);
+    joints.push({
+      nodeName: 'tail_fin_v',
+      connectedNodeName: 'Chassis',
+      role: 'static_part',
+      kind: 'fixed',
+      axis: [0, 1, 0],
+      limits: [0, 0],
+      stiffness: 0,
+      damping: 0,
+      massKg: 18,
+      breakawayImpulseNs: 1800,
+      colliderSize: [0.12, 1.02, 0.56],
+    });
 
-    // Landing skids + struts
+    const hStab = new THREE.Group();
+    hStab.name = 'tail_stabilizer_h';
+    hStab.position.set(0, baseY + 0.78, -3.1 * fS);
+    addBox(hStab, 'tail_stabilizer_h_mesh', [1.15 * wS, 0.06, 0.28], [0, 0, 0], mats.fin);
+    chassisGroup.add(hStab);
+    registerPart(hStab, 10, [0, baseY + 0.78, -3.1 * fS], true);
+    joints.push({
+      nodeName: 'tail_stabilizer_h',
+      connectedNodeName: 'Chassis',
+      role: 'static_part',
+      kind: 'fixed',
+      axis: [0, 1, 0],
+      limits: [0, 0],
+      stiffness: 0,
+      damping: 0,
+      massKg: 10,
+      breakawayImpulseNs: 1500,
+      colliderSize: [1.15 * wS, 0.08, 0.28],
+    });
+
+    // Breakaway landing skids + struts (flush to belly, high above runway wheel contact)
     for (const s of [1, -1] as const) {
+      const sideTag = s > 0 ? 'l' : 'r';
+      const skidName = `skid_${sideTag}`;
       const sx = s * 0.86 * wS;
-      addCyl(chassisGroup, `skid_tube_${s > 0 ? 'l' : 'r'}`, 0.045, 0.045, 2.75 * fS, 8, [sx, 0.22, 0.15 * fS], mats.strut, [Math.PI / 2, 0, 0]);
-      addBox(chassisGroup, `skid_strut_f_${s > 0 ? 'l' : 'r'}`, [0.06, 0.5, 0.06], [sx * 0.82, 0.44, 0.75 * fS], mats.strut, [0, 0, -s * 0.35]);
-      addBox(chassisGroup, `skid_strut_r_${s > 0 ? 'l' : 'r'}`, [0.06, 0.5, 0.06], [sx * 0.82, 0.44, -0.55 * fS], mats.strut, [0, 0, -s * 0.35]);
+      const skidGrp = new THREE.Group();
+      skidGrp.name = skidName;
+      skidGrp.position.set(sx, 0.32, 0.15 * fS);
+      addCyl(skidGrp, `skid_tube_${sideTag}`, 0.045, 0.045, 2.75 * fS, 8, [0, -0.02, 0], mats.strut, [Math.PI / 2, 0, 0]);
+      addBox(skidGrp, `skid_strut_f_${sideTag}`, [0.06, 0.44, 0.06], [-sx * 0.18, 0.16, 0.6 * fS], mats.strut, [0, 0, -s * 0.35]);
+      addBox(skidGrp, `skid_strut_r_${sideTag}`, [0.06, 0.44, 0.06], [-sx * 0.18, 0.16, -0.7 * fS], mats.strut, [0, 0, -s * 0.35]);
+      chassisGroup.add(skidGrp);
+      registerPart(skidGrp, 22, [sx, 0.38, 0.15 * fS], true);
+      joints.push({
+        nodeName: skidName,
+        connectedNodeName: 'Chassis',
+        role: 'static_part',
+        kind: 'fixed',
+        axis: [0, 1, 0],
+        limits: [0, 0],
+        stiffness: 0,
+        damping: 0,
+        massKg: 22,
+        breakawayImpulseNs: 3200,
+        colliderSize: [0.14, 0.26, 2.75 * fS],
+      });
     }
     // Ground handling wheels on skids
     addGearWheel('wheel_fl', 0.88 * wS, loadout.wheelPuck.radius, 0.85 * fS, true, false, 0.75);
@@ -543,17 +614,20 @@ export function buildProceduralVehicle(
     addGearWheel('wheel_rl', 0.88 * wS, loadout.wheelPuck.radius, -0.65 * fS, false, true, 0.75);
     addGearWheel('wheel_rr', -0.88 * wS, loadout.wheelPuck.radius, -0.65 * fS, false, true, 0.75);
 
-    // Stub-wing weapon/sensor pylons (breakaway!)
-    if (loadout.wingtipPods) {
-      for (const s of [1, -1] as const) {
+    // Stub-wing weapon/sensor pylons mounted flush at Socket_Pylon_L/R (breakaway!)
+    for (const s of [1, -1] as const) {
+      const socketName = s > 0 ? 'Socket_Pylon_L' : 'Socket_Pylon_R';
+      const mountPos: [number, number, number] = [r3(s * 0.66 * wS), r3(baseY + 0.38), r3(-0.15 * fS)];
+      addSocket(socketName, mountPos, 0x38bdf8);
+      if (loadout.wingtipPods) {
         const pName = s > 0 ? 'pylon_l' : 'pylon_r';
         const pGrp = new THREE.Group();
         pGrp.name = pName;
-        pGrp.position.set(s * 0.98 * wS, baseY + 0.38, -0.15 * fS);
-        addBox(pGrp, `${pName}_wing`, [0.72 * wS, 0.08, 0.42], [s * 0.22 * wS, 0, 0], mats.wing);
-        addCyl(pGrp, `${pName}_pod`, 0.13, 0.13, 0.95, 8, [s * 0.48 * wS, -0.14, 0.05], mats.pylon, [Math.PI / 2, 0, 0]);
+        pGrp.position.set(...mountPos);
+        addBox(pGrp, `${pName}_wing`, [0.72 * wS, 0.08, 0.42], [s * 0.36 * wS, 0, 0], mats.wing);
+        addCyl(pGrp, `${pName}_pod`, 0.13, 0.13, 0.95, 8, [s * 0.64 * wS, -0.14, 0.05], mats.pylon, [Math.PI / 2, 0, 0]);
         chassisGroup.add(pGrp);
-        registerPart(pGrp, 28, [pGrp.position.x, pGrp.position.y, pGrp.position.z], true);
+        registerPart(pGrp, 28, [pGrp.position.x + s * 0.42 * wS, pGrp.position.y, pGrp.position.z], true);
         joints.push({
           nodeName: pName,
           connectedNodeName: 'Chassis',
@@ -565,8 +639,10 @@ export function buildProceduralVehicle(
           damping: 0,
           massKg: 28,
           breakawayImpulseNs: 1600,
-          colliderSize: [0.75, 0.28, 0.95],
+          colliderSize: [0.75 * wS, 0.28, 0.95],
         });
+      } else {
+        vacantSockets.push({ name: socketName, position: mountPos, size: [r3(0.72 * wS), 0.24, 0.85] });
       }
     }
 
@@ -812,27 +888,73 @@ export function buildProceduralVehicle(
     chassisGroup.add(tailcone);
     registerPart(tailcone, 110, [0, baseY + 0.46, -2.0 * fS]);
 
-    // High STOL Wings (+X Left, -X Right) + Wing Struts + Hinged Flaps
+    // High STOL Wings (+X Left, -X Right) + Wing Struts + Breakaway Wing/Pylon + Hinged Flaps
     const halfSpan = 4.3 * wS;
     for (const s of [1, -1] as const) {
       const sideTag = s > 0 ? 'l' : 'r';
+      const rootX = s * 0.54;
       const wGeo = buildSweptWingGeo(
-        s * 0.54,
+        0,
         0.72 * fS,
         -0.48 * fS,
         0.16,
-        s * halfSpan,
+        s * (halfSpan - 0.54),
         0.58 * fS,
         -0.36 * fS,
         0.11,
         0.14
       );
+      const wName = `wing_${sideTag}`;
+      const wGrp = new THREE.Group();
+      wGrp.name = wName;
+      wGrp.position.set(rootX, baseY + 0.96, 0);
       const wMesh = new THREE.Mesh(wGeo, mats.wing);
-      wMesh.name = `wing_${sideTag}`;
-      wMesh.position.set(0, baseY + 0.96, 0);
+      wMesh.name = `${wName}_panel`;
       wMesh.castShadow = true;
-      chassisGroup.add(wMesh);
-      registerPart(wMesh, 58, [s * halfSpan * 0.5, baseY + 1.0, 0.1 * fS]);
+      wGrp.add(wMesh);
+      chassisGroup.add(wGrp);
+      registerPart(wGrp, 58, [s * halfSpan * 0.5, baseY + 1.0, 0.1 * fS], true);
+      joints.push({
+        nodeName: wName,
+        connectedNodeName: 'Chassis',
+        role: 'static_part',
+        kind: 'fixed',
+        axis: [0, 1, 0],
+        limits: [0, 0],
+        stiffness: 0,
+        damping: 0,
+        massKg: 58,
+        breakawayImpulseNs: 2800,
+        colliderSize: [r3(halfSpan - 0.54), 0.18, r3(1.15 * fS)],
+      });
+
+      const pylonSocket = s > 0 ? 'Socket_Pylon_L' : 'Socket_Pylon_R';
+      const pylonPos: [number, number, number] = [r3(s * halfSpan * 0.44), r3(baseY + 0.88), r3(0.1 * fS)];
+      addSocket(pylonSocket, pylonPos, 0x38bdf8);
+      if (loadout.wingtipPods) {
+        const pName = `pylon_${sideTag}`;
+        const pGrp = new THREE.Group();
+        pGrp.name = pName;
+        pGrp.position.set(...pylonPos);
+        addCyl(pGrp, `${pName}_pod`, 0.11, 0.11, 0.85, 8, [0, -0.1, 0], mats.pylon, [Math.PI / 2, 0, 0]);
+        chassisGroup.add(pGrp);
+        registerPart(pGrp, 14, [pylonPos[0], pylonPos[1] - 0.1, pylonPos[2]], true);
+        joints.push({
+          nodeName: pName,
+          connectedNodeName: 'Chassis',
+          role: 'bumper',
+          kind: 'fixed',
+          axis: [0, 1, 0],
+          limits: [0, 0],
+          stiffness: 0,
+          damping: 0,
+          massKg: 14,
+          breakawayImpulseNs: 1400,
+          colliderSize: [0.22, 0.22, 0.85],
+        });
+      } else {
+        vacantSockets.push({ name: pylonSocket, position: pylonPos, size: [0.22, 0.22, 0.85] });
+      }
 
       // Diagonal lift strut
       addBox(
@@ -892,11 +1014,70 @@ export function buildProceduralVehicle(
       });
     }
 
-    // Empennage (Vertical Fin + Horizontal Tailplane)
-    addBox(chassisGroup, 'v_stabilizer', [0.09, 1.05, 0.78], [0, baseY + 0.96, -3.02 * fS], mats.fin, [-0.24, 0, 0]);
-    addBox(chassisGroup, 'h_stabilizer', [2.5 * wS, 0.07, 0.58], [0, baseY + 0.54, -3.05 * fS], mats.fin);
+    // Breakaway Empennage (Vertical Fin + Horizontal Tailplane)
+    const vStab = new THREE.Group();
+    vStab.name = 'v_stabilizer';
+    vStab.position.set(0, baseY + 0.96, -3.02 * fS);
+    addBox(vStab, 'v_stabilizer_mesh', [0.09, 1.05, 0.78], [0, 0, 0], mats.fin, [-0.24, 0, 0]);
+    chassisGroup.add(vStab);
+    registerPart(vStab, 20, [0, baseY + 0.96, -3.02 * fS], true);
+    joints.push({
+      nodeName: 'v_stabilizer',
+      connectedNodeName: 'Chassis',
+      role: 'static_part',
+      kind: 'fixed',
+      axis: [0, 1, 0],
+      limits: [0, 0],
+      stiffness: 0,
+      damping: 0,
+      massKg: 20,
+      breakawayImpulseNs: 1800,
+      colliderSize: [0.12, 1.05, 0.82],
+    });
 
-    // Tricycle Tundra Landing Gear (<ShapeCastWheel>)
+    const hStab = new THREE.Group();
+    hStab.name = 'h_stabilizer';
+    hStab.position.set(0, baseY + 0.54, -3.05 * fS);
+    addBox(hStab, 'h_stabilizer_mesh', [2.5 * wS, 0.07, 0.58], [0, 0, 0], mats.fin);
+    chassisGroup.add(hStab);
+    registerPart(hStab, 16, [0, baseY + 0.54, -3.05 * fS], true);
+    joints.push({
+      nodeName: 'h_stabilizer',
+      connectedNodeName: 'Chassis',
+      role: 'static_part',
+      kind: 'fixed',
+      axis: [0, 1, 0],
+      limits: [0, 0],
+      stiffness: 0,
+      damping: 0,
+      massKg: 16,
+      breakawayImpulseNs: 1800,
+      colliderSize: [2.5 * wS, 0.08, 0.58],
+    });
+
+    // Tricycle Tundra Landing Gear (<ShapeCastWheel>) + breakaway upper gear struts
+    for (const s of [1, -1] as const) {
+      const gName = s > 0 ? 'gear_strut_ml' : 'gear_strut_mr';
+      const gGrp = new THREE.Group();
+      gGrp.name = gName;
+      gGrp.position.set(s * 0.85 * wS, baseY + 0.04, -0.18 * fS);
+      addBox(gGrp, `${gName}_leg`, [0.56 * wS, 0.08, 0.1], [0, -0.04, 0], mats.strut, [0, 0, -s * 0.35]);
+      chassisGroup.add(gGrp);
+      registerPart(gGrp, 12, [gGrp.position.x, gGrp.position.y, gGrp.position.z], true);
+      joints.push({
+        nodeName: gName,
+        connectedNodeName: 'Chassis',
+        role: 'static_part',
+        kind: 'fixed',
+        axis: [0, 1, 0],
+        limits: [0, 0],
+        stiffness: 0,
+        damping: 0,
+        massKg: 12,
+        breakawayImpulseNs: 2800,
+        colliderSize: [0.56 * wS, 0.14, 0.14],
+      });
+    }
     addGearWheel('wheel_nose', 0, loadout.wheelPuck.radius * 0.9, 1.75 * fS, true, false, 0.9);
     addGearWheel('wheel_ml', 1.12 * wS, loadout.wheelPuck.radius * 1.18, -0.18 * fS, false, true, 1.18);
     addGearWheel('wheel_mr', -1.12 * wS, loadout.wheelPuck.radius * 1.18, -0.18 * fS, false, true, 1.18);
@@ -988,40 +1169,93 @@ export function buildProceduralVehicle(
       colliderSize: [0.76, 0.42, 1.85 * fS],
     });
 
-    // Swept Delta Wings + Canted Twin Tails + Wingtip Missiles/Pods
+    // Breakaway Swept Delta Wings + Canted Twin Tails + Wingtip Pylons
     const halfSpan = 3.4 * wS;
     for (const s of [1, -1] as const) {
       const sideTag = s > 0 ? 'l' : 'r';
       const deltaGeo = buildSweptWingGeo(
-        s * 0.76,
+        0,
         0.85 * fS,
         -2.95 * fS,
         0.15,
-        s * halfSpan,
+        s * (halfSpan - 0.76),
         -1.55 * fS,
         -2.85 * fS,
         0.07,
         -0.04
       );
+      const dwName = `delta_wing_${sideTag}`;
+      const dGrp = new THREE.Group();
+      dGrp.name = dwName;
+      dGrp.position.set(s * 0.76, baseY + 0.28, 0);
       const dWing = new THREE.Mesh(deltaGeo, mats.wing);
-      dWing.name = `delta_wing_${sideTag}`;
-      dWing.position.set(0, baseY + 0.28, 0);
+      dWing.name = `${dwName}_panel`;
       dWing.castShadow = true;
-      chassisGroup.add(dWing);
-      registerPart(dWing, 95, [s * halfSpan * 0.5, baseY + 0.28, -1.5 * fS]);
+      dGrp.add(dWing);
+      chassisGroup.add(dGrp);
+      registerPart(dGrp, 95, [s * halfSpan * 0.5, baseY + 0.28, -1.5 * fS], true);
+      joints.push({
+        nodeName: dwName,
+        connectedNodeName: 'Chassis',
+        role: 'static_part',
+        kind: 'fixed',
+        axis: [0, 1, 0],
+        limits: [0, 0],
+        stiffness: 0,
+        damping: 0,
+        massKg: 95,
+        breakawayImpulseNs: 3200,
+        colliderSize: [r3(halfSpan - 0.76), 0.16, r3(3.2 * fS)],
+      });
 
-      // Canted vertical tail
-      addBox(
-        chassisGroup,
-        `canted_tail_${sideTag}`,
-        [0.08, 1.08, 0.92],
-        [s * 0.68, baseY + 0.88, -2.55 * fS],
-        mats.fin,
-        [-0.28, 0, -s * 0.26]
-      );
+      // Breakaway Canted vertical tail
+      const ctName = `canted_tail_${sideTag}`;
+      const ctGrp = new THREE.Group();
+      ctGrp.name = ctName;
+      ctGrp.position.set(s * 0.68, baseY + 0.88, -2.55 * fS);
+      addBox(ctGrp, `${ctName}_mesh`, [0.08, 1.08, 0.92], [0, 0, 0], mats.fin, [-0.28, 0, -s * 0.26]);
+      chassisGroup.add(ctGrp);
+      registerPart(ctGrp, 24, [ctGrp.position.x, ctGrp.position.y, ctGrp.position.z], true);
+      joints.push({
+        nodeName: ctName,
+        connectedNodeName: 'Chassis',
+        role: 'static_part',
+        kind: 'fixed',
+        axis: [0, 1, 0],
+        limits: [0, 0],
+        stiffness: 0,
+        damping: 0,
+        massKg: 24,
+        breakawayImpulseNs: 2200,
+        colliderSize: [0.32, 1.08, 0.96],
+      });
 
+      const pylonSocket = s > 0 ? 'Socket_Pylon_L' : 'Socket_Pylon_R';
+      const pylonPos: [number, number, number] = [r3(s * halfSpan), r3(baseY + 0.24), r3(-2.15 * fS)];
+      addSocket(pylonSocket, pylonPos, 0x38bdf8);
       if (loadout.wingtipPods) {
-        addCyl(chassisGroup, `wingtip_rail_${sideTag}`, 0.055, 0.055, 1.35, 8, [s * halfSpan, baseY + 0.24, -2.15 * fS], mats.pylon, [Math.PI / 2, 0, 0]);
+        const railName = `wingtip_rail_${sideTag}`;
+        const railGrp = new THREE.Group();
+        railGrp.name = railName;
+        railGrp.position.set(...pylonPos);
+        addCyl(railGrp, `${railName}_body`, 0.055, 0.055, 1.35, 8, [0, 0, 0], mats.pylon, [Math.PI / 2, 0, 0]);
+        chassisGroup.add(railGrp);
+        registerPart(railGrp, 18, pylonPos, true);
+        joints.push({
+          nodeName: railName,
+          connectedNodeName: 'Chassis',
+          role: 'bumper',
+          kind: 'fixed',
+          axis: [0, 1, 0],
+          limits: [0, 0],
+          stiffness: 0,
+          damping: 0,
+          massKg: 18,
+          breakawayImpulseNs: 1400,
+          colliderSize: [0.14, 0.14, 1.35],
+        });
+      } else {
+        vacantSockets.push({ name: pylonSocket, position: pylonPos, size: [0.16, 0.16, 1.35] });
       }
     }
 
@@ -1152,29 +1386,74 @@ export function buildProceduralVehicle(
       colliderSize: [0.86, 0.42, 1.55 * fS],
     });
 
-    // Swept X-Sponsons + Wingtip RCS Pods
+    // Breakaway Swept X-Sponsons + Wingtip RCS Pods + Socket_Pylon_*
     const halfSpan = 2.8 * wS;
     for (const s of [1, -1] as const) {
       const sideTag = s > 0 ? 'l' : 'r';
       const wGeo = buildSweptWingGeo(
-        s * 0.82,
+        0,
         0.35 * fS,
         -2.45 * fS,
         0.18,
-        s * halfSpan,
+        s * (halfSpan - 0.82),
         -0.75 * fS,
         -2.15 * fS,
         0.1,
         0.08
       );
+      const spName = `sponson_${sideTag}`;
+      const spGrp = new THREE.Group();
+      spGrp.name = spName;
+      spGrp.position.set(s * 0.82, baseY + 0.34, 0);
       const wing = new THREE.Mesh(wGeo, mats.wing);
-      wing.name = `sponson_${sideTag}`;
-      wing.position.set(0, baseY + 0.34, 0);
+      wing.name = `${spName}_panel`;
       wing.castShadow = true;
-      chassisGroup.add(wing);
-      registerPart(wing, 78, [s * halfSpan * 0.55, baseY + 0.36, -1.2 * fS]);
+      spGrp.add(wing);
+      chassisGroup.add(spGrp);
+      registerPart(spGrp, 78, [s * halfSpan * 0.55, baseY + 0.36, -1.2 * fS], true);
+      joints.push({
+        nodeName: spName,
+        connectedNodeName: 'Chassis',
+        role: 'static_part',
+        kind: 'fixed',
+        axis: [0, 1, 0],
+        limits: [0, 0],
+        stiffness: 0,
+        damping: 0,
+        massKg: 78,
+        breakawayImpulseNs: 3200,
+        colliderSize: [r3(halfSpan - 0.82), 0.2, r3(2.4 * fS)],
+      });
 
       addCyl(chassisGroup, `rcs_boom_${sideTag}`, 0.12, 0.12, 1.55, 8, [s * halfSpan, baseY + 0.42, -1.45 * fS], mats.tail, [Math.PI / 2, 0, 0]);
+
+      const pylonSocket = s > 0 ? 'Socket_Pylon_L' : 'Socket_Pylon_R';
+      const pylonPos: [number, number, number] = [r3(s * halfSpan * 0.65), r3(baseY + 0.28), r3(-1.3 * fS)];
+      addSocket(pylonSocket, pylonPos, 0x38bdf8);
+      if (loadout.wingtipPods) {
+        const pName = `pylon_${sideTag}`;
+        const pGrp = new THREE.Group();
+        pGrp.name = pName;
+        pGrp.position.set(...pylonPos);
+        addCyl(pGrp, `${pName}_pod`, 0.11, 0.11, 0.95, 8, [0, -0.1, 0], mats.pylon, [Math.PI / 2, 0, 0]);
+        chassisGroup.add(pGrp);
+        registerPart(pGrp, 18, [pylonPos[0], pylonPos[1] - 0.1, pylonPos[2]], true);
+        joints.push({
+          nodeName: pName,
+          connectedNodeName: 'Chassis',
+          role: 'bumper',
+          kind: 'fixed',
+          axis: [0, 1, 0],
+          limits: [0, 0],
+          stiffness: 0,
+          damping: 0,
+          massKg: 18,
+          breakawayImpulseNs: 1600,
+          colliderSize: [0.22, 0.22, 0.95],
+        });
+      } else {
+        vacantSockets.push({ name: pylonSocket, position: pylonPos, size: [0.22, 0.22, 0.95] });
+      }
     }
 
     addGearWheel('wheel_nose', 0, loadout.wheelPuck.radius * 0.85, 1.85 * fS, true, false, 0.85);
@@ -1308,9 +1587,10 @@ export function buildProceduralVehicle(
         breakawayImpulseNs: 1200,
         colliderSize: [0.08, 0.12, 0.46],
       });
-      addSocket(s > 0 ? 'IK_Hand_Steer_L' : 'IK_Hand_Steer_R', [s * 0.32 * wS, baseY + 0.68, 0.58 * fS], 0x38bdf8);
+      addSocket(s > 0 ? 'IK_Hand_Yoke_L' : 'IK_Hand_Yoke_R', [s * 0.32 * wS, baseY + 0.68, 0.58 * fS], 0x38bdf8);
     }
     addSocket('Socket_Seat', [0, baseY + 0.48, 0.24 * fS], 0xe879f9);
+    addSocket('IK_Hips_Pilot', [0, baseY + 0.48, 0.24 * fS], 0xe879f9);
     addSocket('Socket_Exit', [0.85, baseY + 0.3, 0.24 * fS], 0x4ade80);
 
     addGearWheel('wheel_fl', 0.36 * wS, loadout.wheelPuck.radius * 0.55, 0.24, true, false, 0.55);
@@ -1406,6 +1686,7 @@ export function buildProceduralVehicle(
     ...(droneTune ? { droneTune } : {}),
     ...(flightTune ? { flightTune } : {}),
     ikDots,
+    vacantSockets,
     dispose: () => disposeObjectTree(root),
   };
 }
