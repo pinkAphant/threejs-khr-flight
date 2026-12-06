@@ -2,6 +2,12 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import type { BuiltVehicleRig } from '../engine/vehicleBuilder';
 
+const _cot = new THREE.Vector3();
+const _netDir = new THREE.Vector3();
+const _tmpDir = new THREE.Vector3();
+const _eul = new THREE.Euler();
+const _upY = new THREE.Vector3(0, 1, 0);
+
 interface PhysicsOverlaysProps {
   rig: BuiltVehicleRig;
   showPhysicsOverlays: boolean;
@@ -21,25 +27,23 @@ export const PhysicsOverlays: React.FC<PhysicsOverlaysProps> = ({
   const cotSummary = useMemo(() => {
     if (rig.thrusters.length === 0) return null;
     let sumT = 0;
-    const cot = new THREE.Vector3();
-    const netDir = new THREE.Vector3();
-    const tmpDir = new THREE.Vector3();
-    const eul = new THREE.Euler();
+    _cot.set(0, 0, 0);
+    _netDir.set(0, 0, 0);
     for (const t of rig.thrusters) {
       const w = Math.max(1, t.maxThrust);
       sumT += w;
-      cot.x += t.position[0] * w;
-      cot.y += t.position[1] * w;
-      cot.z += t.position[2] * w;
-      eul.set(t.rotation[0], t.rotation[1], t.rotation[2], 'XYZ');
-      tmpDir.set(0, t.invertThrust ? -1 : 1, 0).applyEuler(eul);
-      netDir.addScaledVector(tmpDir, w);
+      _cot.x += t.position[0] * w;
+      _cot.y += t.position[1] * w;
+      _cot.z += t.position[2] * w;
+      _eul.set(t.rotation[0], t.rotation[1], t.rotation[2], 'XYZ');
+      _tmpDir.set(0, t.invertThrust ? -1 : 1, 0).applyEuler(_eul);
+      _netDir.addScaledVector(_tmpDir, w);
     }
-    cot.divideScalar(sumT);
-    const hasNetDir = netDir.lengthSq() > 1e-4;
-    if (hasNetDir) netDir.normalize();
-    const q = hasNetDir ? new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), netDir) : new THREE.Quaternion();
-    return { pos: [cot.x, cot.y, cot.z] as [number, number, number], quat: q, hasNetDir };
+    _cot.divideScalar(sumT);
+    const hasNetDir = _netDir.lengthSq() > 1e-4;
+    if (hasNetDir) _netDir.normalize();
+    const q = hasNetDir ? new THREE.Quaternion().setFromUnitVectors(_upY, _netDir) : new THREE.Quaternion();
+    return { pos: [_cot.x, _cot.y, _cot.z] as [number, number, number], quat: q, hasNetDir };
   }, [rig.thrusters]);
 
   return (
