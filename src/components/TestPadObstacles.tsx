@@ -64,30 +64,30 @@ export const TestPadObstacles: React.FC<{ envMode: FlightEnvironmentMode }> = ({
 
   return (
     <RigidBody type="fixed" colliders={false} friction={0.95} restitution={0.12}>
-      {/* Broad Airfield Apron + 1,200m Paved Runway along +Z */}
+      {/* Broad Airfield Apron Base (y center = -0.6, top surface = -0.1) */}
       <CuboidCollider args={[450, 0.5, 750]} position={[0, -0.5, 320]} friction={0.95} />
-      <mesh position={[0, -0.52, 320]} receiveShadow>
+      <mesh position={[0, -0.6, 320]} receiveShadow>
         <boxGeometry args={[900, 1, 1500]} />
         <meshStandardMaterial color="#111317" roughness={0.92} metalness={0.08} flatShading />
       </mesh>
 
-      {/* Main Asphalt Runway Strip (28m wide x 900m long) */}
-      <mesh position={[0, 0.004, 360]} receiveShadow>
-        <boxGeometry args={[28, 0.01, 920]} />
-        <meshStandardMaterial color="#1f2128" roughness={0.78} metalness={0.14} flatShading />
+      {/* Main Asphalt Runway Strip (raised cleanly above apron at y = -0.02, top surface = 0.0) */}
+      <mesh position={[0, -0.02, 360]} receiveShadow>
+        <boxGeometry args={[28, 0.04, 920]} />
+        <meshStandardMaterial color="#1f2128" roughness={0.78} metalness={0.14} flatShading polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
       </mesh>
 
-      {/* Dashed Centerline + Runway Edge Lines */}
+      {/* Dashed Centerline + Runway Edge Lines (strictly layered above runway with polygonOffset to prevent any z-fighting / flashing) */}
       {Array.from({ length: 28 }, (_, i) => (
-        <mesh key={`cl_${i}`} position={[0, 0.014, -40 + i * 30]}>
+        <mesh key={`cl_${i}`} position={[0, 0.02, -40 + i * 30]}>
           <boxGeometry args={[0.45, 0.01, 14]} />
-          <meshBasicMaterial color="#f8fafc" />
+          <meshBasicMaterial color="#f8fafc" polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
         </mesh>
       ))}
       {[-13.4, 13.4].map((rx) => (
-        <mesh key={`edge_${rx}`} position={[rx, 0.014, 360]}>
+        <mesh key={`edge_${rx}`} position={[rx, 0.02, 360]}>
           <boxGeometry args={[0.32, 0.01, 900]} />
-          <meshBasicMaterial color="#f59e0b" />
+          <meshBasicMaterial color="#f59e0b" polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
         </mesh>
       ))}
 
@@ -99,7 +99,7 @@ export const TestPadObstacles: React.FC<{ envMode: FlightEnvironmentMode }> = ({
       </mesh>
       <mesh position={[-28, 8.52, 28]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[4.4, 5.0, 16]} />
-        <meshBasicMaterial color="#fbbf24" />
+        <meshBasicMaterial color="#fbbf24" polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
       </mesh>
 
       {/* Ski-Jump Carrier Ramp (Starboard side: x = +24, z = 52, 16 deg launch) */}

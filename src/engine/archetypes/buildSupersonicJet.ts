@@ -191,7 +191,11 @@ export function buildSupersonicJetArchetype(ctx: VehicleBuildContext): Archetype
     mats.undertray
   );
   chassisGroup.add(undertray);
-  chassisGroup.add(buildHullStationBulkhead(hull, 'jet_aft_transom', 0, false, 0.016, mats.chassis));
+  chassisGroup.add(
+    buildHullStationBulkhead(hull, 'jet_aft_transom', 0, false, 0.016, mats.chassis),
+    buildHullStationBulkhead(hull, 'jet_cockpit_aft_firewall', 3, true, 0.018, mats.chassis),
+    buildHullStationBulkhead(hull, 'jet_cockpit_fwd_firewall', 5, false, 0.016, mats.chassis)
+  );
   registerPart(undertray, 410, [0, qMm(baseY + 0.28), qMm(-0.85 * fS)]);
 
   // 2. Dorsal Avionics Spine (`s0..s3` upper deck)
@@ -533,11 +537,13 @@ export function buildSupersonicJetArchetype(ctx: VehicleBuildContext): Archetype
     }
   }
 
-  const chassisBoxSize: [number, number, number] = [1.68, 0.78, qMm(6.2 * fS)];
-  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.34), qMm(-0.35 * fS)];
+  // Keep JetBody_Col below hinged canopy (yMin = baseY + 0.436) & canted tails (yMin = baseY + 0.525),
+  // and DeltaWing_Col forward of swept trailing-edge elevons flap_l/flap_r (zMax = -2.205*fS)
+  const chassisBoxSize: [number, number, number] = [1.68, 0.42, qMm(6.2 * fS)];
+  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.17), qMm(-0.35 * fS)];
   chassisColliders.push(
     { name: 'JetBody_Col', size: chassisBoxSize, center: chassisBoxCenter },
-    { name: 'DeltaWing_Col', size: [qMm(halfSpan * 1.85), 0.18, qMm(2.6 * fS)], center: [0, qMm(baseY + 0.28), qMm(-1.8 * fS)] }
+    { name: 'DeltaWing_Col', size: [qMm(halfSpan * 1.85), 0.18, qMm(1.64 * fS)], center: [0, qMm(baseY + 0.28), qMm(-1.3 * fS)] }
   );
   const aeroCenter: [number, number, number] = [0, qMm(baseY + 0.32), qMm(-0.55 * fS)];
 

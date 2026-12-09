@@ -35,12 +35,24 @@ export interface HullPatchRange {
   strips: readonly number[];
 }
 
+export interface HullCoverageReport {
+  readonly hullLabel: string;
+  readonly spanCount: number;
+  readonly expectedQuads: number;
+  readonly missing: readonly { s: number; strip: number }[];
+  readonly duplicated: readonly { s: number; strip: number; panels: readonly string[] }[];
+}
+
 export interface IndexedCraftHull {
+  readonly label: string;
   readonly stations: readonly HullStationSpec[];
   readonly rings: readonly (readonly MutableVec3[])[];
   readonly allFaces: readonly ShellFace[];
   readonly sharedOffsets: SharedShellOffsets;
+  readonly extractedBy: ReadonlyMap<string, readonly string[]>;
   point(stationIdx: number, rowIdx: number): Vec3;
+  recordExtraction(s: number, strip: number, panelName: string): void;
+  getCoverageReport(): HullCoverageReport;
 }
 
 export const HULL_STRIPS = {
@@ -99,30 +111,86 @@ function emitStripFace(rAft: readonly MutableVec3[], rFwd: readonly MutableVec3[
   return [a0, f0, f1, a1];
 }
 
-export function buildIndexedCraftHull(stationsInput: readonly HullStationSpec[]): IndexedCraftHull {
+const hullAuditStack: IndexedCraftHull[][] = [];
+
+export function beginHullAudit(): void {
+  hullAuditStack.push([]);
+}
+
+export function endHullAudit(): IndexedCraftHull[] {
+  return hullAuditStack.pop() ?? [];
+}
+
+export function buildIndexedCraftHull(stationsInput: readonly HullStationSpec[], label?: string): IndexedCraftHull {
   const stations = [...stationsInput].sort((a, b) => a.z - b.z);
   const rings = stations.map(evaluateHullRing);
   const allFaces: ShellFace[] = [];
+  const validCells = new Set<string>();
 
   for (let s = 0; s + 1 < rings.length; s++) {
     for (let r = 0; r < HULL_ROW_COUNT; r++) {
       const f = emitStripFace(rings[s], rings[s + 1], r);
-      if (f) allFaces.push(f);
+      if (f) {
+        allFaces.push(f);
+        validCells.add(`${s}:${r}`);
+      }
     }
   }
 
   const sharedOffsets = computeSharedShellOffsets(allFaces);
-  return {
+  const extractedMap = new Map<string, string[]>();
+  const activeAudit = hullAuditStack[hullAuditStack.length - 1];
+  const hullLabel = label ?? `hull_${activeAudit ? activeAudit.length : 0}`;
+
+  const hull: IndexedCraftHull = {
+    label: hullLabel,
     stations,
     rings,
     allFaces,
     sharedOffsets,
+    extractedBy: extractedMap,
     point(stationIdx: number, rowIdx: number): Vec3 {
       const s = Math.max(0, Math.min(rings.length - 1, stationIdx));
       const r = ((rowIdx % HULL_ROW_COUNT) + HULL_ROW_COUNT) % HULL_ROW_COUNT;
       return rings[s][r];
     },
+    recordExtraction(s: number, strip: number, panelName: string): void {
+      const normStrip = ((strip % HULL_ROW_COUNT) + HULL_ROW_COUNT) % HULL_ROW_COUNT;
+      const key = `${s}:${normStrip}`;
+      let list = extractedMap.get(key);
+      if (!list) {
+        list = [];
+        extractedMap.set(key, list);
+      }
+      list.push(panelName);
+    },
+    getCoverageReport(): HullCoverageReport {
+      const missing: { s: number; strip: number }[] = [];
+      const duplicated: { s: number; strip: number; panels: readonly string[] }[] = [];
+      for (let s = 0; s + 1 < rings.length; s++) {
+        for (let r = 0; r < HULL_ROW_COUNT; r++) {
+          const key = `${s}:${r}`;
+          if (!validCells.has(key)) continue;
+          const panels = extractedMap.get(key);
+          if (!panels || panels.length === 0) {
+            missing.push({ s, strip: r });
+          } else if (panels.length > 1) {
+            duplicated.push({ s, strip: r, panels });
+          }
+        }
+      }
+      return {
+        hullLabel,
+        spanCount: Math.max(0, rings.length - 1),
+        expectedQuads: validCells.size,
+        missing,
+        duplicated,
+      };
+    },
   };
+
+  if (activeAudit) activeAudit.push(hull);
+  return hull;
 }
 
 export function extractHullPanel(
@@ -140,7 +208,10 @@ export function extractHullPanel(
     for (let s = sStart; s < sEnd; s++) {
       for (const strip of patch.strips) {
         const f = emitStripFace(hull.rings[s], hull.rings[s + 1], strip);
-        if (f) worldFaces.push(f);
+        if (f) {
+          worldFaces.push(f);
+          hull.recordExtraction(s, strip, name);
+        }
       }
     }
   }
@@ -167,7 +238,8 @@ export function buildHullStationBulkhead(
   stationIdx: number,
   facingForward: boolean,
   thicknessM: number,
-  mat: THREE.Material
+  mat: THREE.Material,
+  pivotOrigin?: Vec3
 ): THREE.Mesh {
   const ring = hull.rings[Math.max(0, Math.min(hull.rings.length - 1, stationIdx))];
   const zRecess = qMm(ring[0][2] + (facingForward ? -0.004 : 0.004));
@@ -185,16 +257,20 @@ export function buildHullStationBulkhead(
     cy += p[1];
   }
   const center: Vec3 = [qMm(cx / insetRing.length), qMm(cy / insetRing.length), zRecess];
-  const faces: ShellFace[] = [];
+  const worldFaces: ShellFace[] = [];
   for (let r = 0; r < HULL_ROW_COUNT; r++) {
     const p0 = insetRing[r];
     const p1 = insetRing[(r + 1) % HULL_ROW_COUNT];
     if (Math.hypot(p0[0] - p1[0], p0[1] - p1[1]) < 1e-4) continue;
     if (facingForward) {
-      faces.push([center, p1, p0]);
+      worldFaces.push([center, p1, p0]);
     } else {
-      faces.push([center, p0, p1]);
+      worldFaces.push([center, p0, p1]);
     }
   }
-  return buildQuadShellMesh(name, faces, thicknessM, mat);
+  const snappedPivot: Vec3 | undefined = pivotOrigin
+    ? [qMm(pivotOrigin[0]), qMm(pivotOrigin[1]), qMm(pivotOrigin[2])]
+    : undefined;
+  const localFaces = snappedPivot ? translateFaces(worldFaces, snappedPivot) : worldFaces;
+  return buildQuadShellMesh(name, localFaces, thicknessM, mat);
 }

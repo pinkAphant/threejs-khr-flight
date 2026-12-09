@@ -302,6 +302,112 @@ for (const archetype of ARCHETYPES) {
       );
     }
 
+    // Watertight hull strip-coverage audit: every craft uses one unified hull & every (station, strip 0..11) quad is extracted once
+    assert.ok(rig.hulls, `${archetype} missing hulls array`);
+    assert.equal(rig.hulls.length, 1, `${archetype} must use a single unified IndexedCraftHull so seams share exact vertices, got ${rig.hulls.length}`);
+    for (const h of rig.hulls) {
+      const cov = h.getCoverageReport();
+      assert.deepEqual(
+        cov.missing,
+        [],
+        `${archetype}/${cov.hullLabel} has missing watertight hull quads: ${cov.missing.map((m) => `s${m.s}:strip${m.strip}`).join(', ')}`
+      );
+      assert.deepEqual(
+        cov.duplicated,
+        [],
+        `${archetype}/${cov.hullLabel} has duplicated hull quads: ${cov.duplicated.map((d) => `s${d.s}:strip${d.strip}(${d.panels.join('+')})`).join(', ')}`
+      );
+    }
+
+    // Helicopter retains ground-handling skid casters with mount brackets; quad-drone and jetpack are wheel-free
+    if (archetype === 'helicopter') {
+      for (const tag of ['fl', 'fr', 'rl', 'rr']) {
+        assert.ok(
+          rig.root.getObjectByName(`heli_caster_mount_${tag}`),
+          `helicopter missing skid caster mount bracket heli_caster_mount_${tag}`
+        );
+      }
+      assert.ok(rig.root.getObjectByName('cabin_pylon_bay'), 'helicopter missing flat cabin_pylon_bay behind doors');
+      assert.ok(rig.root.getObjectByName('cabin_aft_firewall'), 'helicopter missing cabin_aft_firewall');
+    }
+    if (archetype === 'quad-drone' || archetype === 'jetpack') {
+      assert.equal(rig.wheels.length, 0, `${archetype} should not have wheels, got ${rig.wheels.length}`);
+    }
+    if (archetype === 'prop-plane') {
+      assert.ok(rig.root.getObjectByName('engine_firewall'), 'prop-plane missing engine_firewall');
+      assert.ok(rig.root.getObjectByName('cabin_tail_firewall'), 'prop-plane missing cabin_tail_firewall');
+      assert.ok(rig.root.getObjectByName('cockpit_riser_step_1'), 'prop-plane missing stepped seat riser');
+    }
+    if (archetype === 'starfighter') {
+      assert.ok(rig.root.getObjectByName('sf_cockpit_aft_firewall'), 'starfighter missing sf_cockpit_aft_firewall');
+    }
+    if (archetype === 'supersonic-jet') {
+      assert.ok(rig.root.getObjectByName('jet_cockpit_aft_firewall'), 'supersonic-jet missing jet_cockpit_aft_firewall');
+    }
+
+    // Zero Rapier collider overlap between chassis boxes and hinged/breakaway joint boxes (prevents 0g spawn drift/tumble)
+    rig.root.updateMatrixWorld(true);
+    const colliderBoxes = (rig.chassisColliders.length > 0
+      ? rig.chassisColliders
+      : [{ name: 'Chassis_Col', center: rig.chassisBoxCenter, size: rig.chassisBoxSize }]
+    ).map((c) => ({
+      name: c.name,
+      box: new THREE.Box3(
+        new THREE.Vector3(c.center[0] - c.size[0] * 0.5, c.center[1] - c.size[1] * 0.5, c.center[2] - c.size[2] * 0.5),
+        new THREE.Vector3(c.center[0] + c.size[0] * 0.5, c.center[1] + c.size[1] * 0.5, c.center[2] + c.size[2] * 0.5)
+      ),
+    }));
+
+    const jointBoxes: { name: string; box: THREE.Box3 }[] = [];
+    for (const j of rig.joints) {
+      const obj = rig.root.getObjectByName(j.nodeName);
+      if (!obj) continue;
+      const inv = obj.matrixWorld.clone().invert();
+      const lb = new THREE.Box3();
+      const v = new THREE.Vector3();
+      const rel = new THREE.Matrix4();
+      obj.traverse((ch) => {
+        if (!(ch instanceof THREE.Mesh) || !ch.geometry) return;
+        const pos = ch.geometry.attributes.position;
+        if (!pos) return;
+        rel.multiplyMatrices(inv, ch.matrixWorld);
+        for (let i = 0; i < pos.count; i++) lb.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(rel));
+      });
+      if (lb.isEmpty()) continue;
+      const lc = lb.getCenter(new THREE.Vector3());
+      const ls = lb.getSize(new THREE.Vector3());
+      const sz = j.colliderSize ?? [Math.max(0.04, ls.x), Math.max(0.04, ls.y), Math.max(0.04, ls.z)];
+      const wc = lc.clone().applyMatrix4(obj.matrixWorld);
+      jointBoxes.push({
+        name: j.nodeName,
+        box: new THREE.Box3(
+          new THREE.Vector3(wc.x - sz[0] * 0.5, wc.y - sz[1] * 0.5, wc.z - sz[2] * 0.5),
+          new THREE.Vector3(wc.x + sz[0] * 0.5, wc.y + sz[1] * 0.5, wc.z + sz[2] * 0.5)
+        ),
+      });
+    }
+
+    const COLLIDER_MARGIN = 0.015;
+    for (const c of colliderBoxes) {
+      const expanded = c.box.clone().expandByScalar(COLLIDER_MARGIN);
+      for (const j of jointBoxes) {
+        assert.equal(
+          expanded.intersectsBox(j.box),
+          false,
+          `${archetype} Rapier collider overlap (<15mm clearance): ${c.name} <-> ${j.name}`
+        );
+      }
+    }
+    for (let a = 0; a < jointBoxes.length; a++) {
+      for (let b = a + 1; b < jointBoxes.length; b++) {
+        assert.equal(
+          jointBoxes[a].box.intersectsBox(jointBoxes[b].box),
+          false,
+          `${archetype} joint-to-joint Rapier collider overlap: ${jointBoxes[a].name} <-> ${jointBoxes[b].name}`
+        );
+      }
+    }
+
     if (rig.wheels.length > 0) {
       const minWheelBottomY = Math.min(...rig.wheels.map((w) => w.position[1] - w.radius));
       const boxes = rig.chassisColliders.length > 0
@@ -316,7 +422,23 @@ for (const archetype of ARCHETYPES) {
       );
     }
 
-    const exported = await exportVehicleGlb(rig);
+    // Export GLB and assert zero GLTFExporter texture/serialization warnings
+    const exportWarnings: string[] = [];
+    const origWarn = console.warn;
+    console.warn = (...args: unknown[]) => {
+      exportWarnings.push(args.map(String).join(' '));
+    };
+    let exported;
+    try {
+      exported = await exportVehicleGlb(rig);
+    } finally {
+      console.warn = origWarn;
+    }
+    assert.deepEqual(
+      exportWarnings,
+      [],
+      `${archetype} GLB export emitted ${exportWarnings.length} warnings:\n  ${exportWarnings.slice(0, 6).join('\n  ')}`
+    );
     assert.equal(
       exported.validation.valid,
       true,

@@ -107,7 +107,9 @@ export function getRgb555SurfaceTextures(): {
   }
 
   cachedAlbedoGrain = createRgbaTexture(albedoData, S, THREE.SRGBColorSpace, THREE.NearestFilter);
+  cachedAlbedoGrain.userData._cadProceduralGrain = true;
   cachedRoughnessGrain = createRgbaTexture(roughData, S, THREE.NoColorSpace, THREE.LinearFilter);
+  cachedRoughnessGrain.userData._cadProceduralGrain = true;
   return { albedoGrain: cachedAlbedoGrain, roughnessGrain: cachedRoughnessGrain };
 }
 
@@ -119,6 +121,11 @@ export interface CadShaderOptions {
   /** Optional subtle lighting band crispness (`0` smooth lighting, `0.35` crisp studio hardware steps). */
   bandCrispness?: number;
 }
+
+const cadShaderByMaterial = new WeakMap<
+  THREE.Material,
+  { uniforms?: Record<string, { value: number }> }
+>();
 
 /**
  * Attaches screen-space RGB555 (32-level per channel) 4x4 Bayer ordered dithering
@@ -145,7 +152,7 @@ export function attachRgb555CadShader(
     shader.uniforms.uCadEdgeStrength = { value: mat.userData.cadEdgeStrength ?? edgeStrength };
     shader.uniforms.uCadDitherSpread = { value: mat.userData.cadDitherSpread ?? ditherSpread };
     shader.uniforms.uCadBandCrispness = { value: mat.userData.cadBandCrispness ?? bandCrispness };
-    mat.userData.cadShader = shader;
+    cadShaderByMaterial.set(mat, shader as { uniforms?: Record<string, { value: number }> });
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -257,9 +264,7 @@ export function syncRgb555DitherStyle(root: THREE.Object3D, enabled: boolean): v
       m.userData.cadDitherSpread = nextDither;
       m.userData.cadBandCrispness = nextBand;
 
-      const shader = m.userData.cadShader as
-        | { uniforms?: Record<string, { value: number }> }
-        | undefined;
+      const shader = cadShaderByMaterial.get(m);
       if (shader?.uniforms) {
         if (shader.uniforms.uCadEdgeStrength) shader.uniforms.uCadEdgeStrength.value = nextEdge;
         if (shader.uniforms.uCadDitherSpread) shader.uniforms.uCadDitherSpread.value = nextDither;
@@ -276,6 +281,7 @@ export function syncRgb555DitherStyle(root: THREE.Object3D, enabled: boolean): v
 export function applyRgb555ShaderToScene(root: THREE.Object3D, boostDither = false): void {
   const seenGeos = new Set<THREE.BufferGeometry>();
   const seenMats = new Set<THREE.Material>();
+  const { albedoGrain, roughnessGrain } = getRgb555SurfaceTextures();
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
     const geo = obj.geometry;
@@ -290,6 +296,10 @@ export function applyRgb555ShaderToScene(root: THREE.Object3D, boostDither = fal
       if (!m || seenMats.has(m)) continue;
       seenMats.add(m);
       if (m instanceof THREE.MeshStandardMaterial && !m.transparent) {
+        if (!m.map && !m.roughnessMap && m.emissiveIntensity <= 0.01 && m.metalness < 0.8 && !m.vertexColors) {
+          m.map = albedoGrain;
+          m.roughnessMap = roughnessGrain;
+        }
         attachRgb555CadShader(m, {
           edgeStrength: boostDither ? 0.62 : 0.3,
           ditherSpread: boostDither ? 1.25 : 0.0,

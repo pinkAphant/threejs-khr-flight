@@ -125,16 +125,25 @@ export function revolveProfile(
   mat: THREE.Material,
   opts?: TransformOpts & { rotateX?: number; rotateZ?: number }
 ): THREE.Mesh {
-  let signedMeridional = 0;
-  for (let i = 0; i + 1 < profileRY.length; i++) {
-    const r0 = Math.max(0, profileRY[i][0]);
-    const y0 = profileRY[i][1];
-    const r1 = Math.max(0, profileRY[i + 1][0]);
-    const y1 = profileRY[i + 1][1];
-    signedMeridional += (r0 + r1) * (y1 - y0);
+  const closedProfile: [number, number][] = profileRY.map(([r, y]) => [Math.max(0, qMm(r)), qMm(y)]);
+  if (closedProfile.length >= 3) {
+    const first = closedProfile[0];
+    const last = closedProfile[closedProfile.length - 1];
+    const isAnnular = first[0] > 1e-4 && last[0] > 1e-4;
+    const isClosed = Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-4;
+    if (isAnnular && !isClosed) {
+      closedProfile.push([first[0], first[1]]);
+    }
   }
-  const ordered = signedMeridional < 0 ? [...profileRY].reverse() : profileRY;
-  const pts = ordered.map(([r, y]) => new THREE.Vector2(Math.max(0, qMm(r)), qMm(y)));
+
+  let signedArea2 = 0;
+  for (let i = 0; i + 1 < closedProfile.length; i++) {
+    const [r0, y0] = closedProfile[i];
+    const [r1, y1] = closedProfile[i + 1];
+    signedArea2 += (r0 + r1) * (y1 - y0);
+  }
+  const ordered = signedArea2 < 0 ? [...closedProfile].reverse() : closedProfile;
+  const pts = ordered.map(([r, y]) => new THREE.Vector2(r, y));
 
   const raw = new THREE.LatheGeometry(pts, Math.max(6, Math.round(segments)));
   if (opts?.rotateX) raw.rotateX(opts.rotateX);

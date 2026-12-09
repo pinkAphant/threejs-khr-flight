@@ -479,7 +479,6 @@ const SceneInner: React.FC<GarageSceneProps> = ({
   return (
     <>
       <color attach="background" args={[bgHex]} />
-      <fog attach="fog" args={[bgHex, 34, 185]} />
       <hemisphereLight args={['#cbd5e1', '#1e293b', ditherStyle ? 0.68 : 0.62]} />
       <directionalLight
         position={[11, 18, 12]}
@@ -633,8 +632,8 @@ const SceneInner: React.FC<GarageSceneProps> = ({
         <Suspense
           fallback={
             <Html center>
-              <div className="px-3 py-1.5 rounded-lg bg-zinc-950/95 border border-emerald-500/40 text-emerald-300 text-xs font-mono whitespace-nowrap shadow-xl">
-                Loading Rapier physics…
+              <div className="px-3 py-1.5 rounded-lg bg-zinc-950/95 border border-zinc-800 text-zinc-200 text-xs font-mono whitespace-nowrap shadow-xl">
+                Loading flight range…
               </div>
             </Html>
           }

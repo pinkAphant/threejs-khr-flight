@@ -9,17 +9,15 @@ import {
   type HullStationSpec,
 } from '../cad/cadHull';
 import { buildChamferBox, qMm, revolveProfile, sweepTube } from '../cad/cadOps';
-import type { Vec3 } from '../cadLoft';
 
 /**
  * Twin-Bell Vector Jetpack — 4-station interlocking dorsal carapace & avionics hood +
  * twin revolved dome-ended cryogenic propellant cylinders with forged saddle straps & feed manifolds +
- * tubular stand cradle + hinged pilot control yokes + 2 gimbaled de Laval rocket bells + 6 attitude RCS pods.
+ * compact lower thermal bumper pads + hinged pilot control yokes + 2 gimbaled de Laval rocket bells + 6 attitude RCS pods.
  */
 export function buildJetpackArchetype(ctx: VehicleBuildContext): ArchetypeGeometryResult {
   const {
     spec,
-    loadout,
     mats,
     fS,
     wS,
@@ -31,11 +29,10 @@ export function buildJetpackArchetype(ctx: VehicleBuildContext): ArchetypeGeomet
     chassisColliders,
     registerPart,
     addSocket,
-    addGearWheel,
     addThrusterNode,
   } = ctx;
 
-  const baseY = qMm(0.48 + liftY);
+  const baseY = qMm(0.16 + liftY);
   const wallT = 0.014;
 
   const stations: HullStationSpec[] = [
@@ -178,6 +175,7 @@ export function buildJetpackArchetype(ctx: VehicleBuildContext): ArchetypeGeomet
             [tankR * 1.07, 0.024],
             [tankR * 1.07, -0.024],
             [tankR * 0.98, -0.024],
+            [tankR * 0.98, 0.024],
           ],
           14,
           mats.collar,
@@ -207,38 +205,11 @@ export function buildJetpackArchetype(ctx: VehicleBuildContext): ArchetypeGeomet
         rot: [0, 0, -s * 0.24],
       })
     );
-
-    const legPts: Vec3[] = [
-      [s * 0.34 * wS, 0.14, 0.26],
-      [s * 0.34 * wS, 0.12, 0],
-      [s * 0.34 * wS, 0.14, -0.26],
-    ];
-    chassisGroup.add(sweepTube(`stand_runner_${sideTag}`, legPts, 0.026, 6, 7, mats.strut));
+    // Compact ventral thermal bumper pad tucked cleanly beneath each propellant cylinder (no wheels or stand)
     chassisGroup.add(
-      sweepTube(
-        `stand_post_f_${sideTag}`,
-        [
-          [s * 0.34 * wS, 0.13, 0.18],
-          [s * 0.26 * wS, baseY + 0.2, 0.1 * fS],
-        ],
-        0.022,
-        4,
-        6,
-        mats.strut
-      )
-    );
-    chassisGroup.add(
-      sweepTube(
-        `stand_post_r_${sideTag}`,
-        [
-          [s * 0.34 * wS, 0.13, -0.18],
-          [s * 0.26 * wS, baseY + 0.2, -0.16 * fS],
-        ],
-        0.022,
-        4,
-        6,
-        mats.strut
-      )
+      buildChamferBox(`tank_bumper_pad_${sideTag}`, [0.14 * wS, 0.05, 0.18], 0.012, mats.chassis, {
+        pos: [tx, qMm(baseY + 0.05), tz],
+      })
     );
   }
 
@@ -326,15 +297,7 @@ export function buildJetpackArchetype(ctx: VehicleBuildContext): ArchetypeGeomet
   addSocket('IK_Hips_Pilot', [0, qMm(baseY + 0.48), qMm(0.24 * fS)], 0xe879f9);
   addSocket('Socket_Exit', [0.85, qMm(baseY + 0.3), qMm(0.24 * fS)], 0x4ade80);
 
-  // 4. Four Stand Caster Wheels (mounted 12 mm outboard of the 26 mm stand runner tube wall)
-  const casterY = qMm(loadout.wheelPuck.radius * 0.55);
-  const casterX = qMm(0.34 * wS + 0.026 + loadout.wheelPuck.width * 0.55 * 0.5 + 0.012);
-  addGearWheel('wheel_fl', casterX, casterY, 0.24, true, false, 0.55);
-  addGearWheel('wheel_fr', -casterX, casterY, 0.24, true, false, 0.55);
-  addGearWheel('wheel_rl', casterX, casterY, -0.24, false, true, 0.55);
-  addGearWheel('wheel_rr', -casterX, casterY, -0.24, false, true, 0.55);
-
-  // 5. Twin De Laval Main Lift/Cruise Rocket Bells + 6 Attitude RCS Bells
+  // 4. Twin De Laval Main Lift/Cruise Rocket Bells + 6 Attitude RCS Bells
   for (const s of [1, -1] as const) {
     const bName = s > 0 ? 'jetpack_bell_l' : 'jetpack_bell_r';
     const bell = buildDeLavalBellNozzle({
@@ -393,8 +356,9 @@ export function buildJetpackArchetype(ctx: VehicleBuildContext): ArchetypeGeomet
     );
   }
 
-  const chassisBoxSize: [number, number, number] = [qMm(0.82 * wS), 0.92, qMm(0.68 * fS)];
-  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.52), 0];
+  // Keep Jetpack_Col cleanly aft of hinged pilot control arms door_fl/door_fr (zMin = 0.142 * fS)
+  const chassisBoxSize: [number, number, number] = [qMm(0.82 * wS), 0.96, qMm(0.4 * fS)];
+  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.5), qMm(-0.1 * fS)];
   chassisColliders.push({ name: 'Jetpack_Col', size: chassisBoxSize, center: chassisBoxCenter });
 
   return {

@@ -24,13 +24,13 @@ canvas {
   display: block;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 768px) {
   .touch-target {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 40px;
+    min-height: 40px;
   }
   .touch-target-y {
-    min-height: 44px;
+    min-height: 40px;
   }
 }
 

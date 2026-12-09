@@ -120,47 +120,47 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
       wShoulder: 0.56,
       wCrown: 0.46,
     },
-    // s5: Firewall / base of sloped windshield
+    // s5: Engine firewall / lowered base of sloped windshield for crisp forward pilot visibility
     {
       z: 1.42 * fS,
-      yBot: baseY + 0.11,
+      yBot: baseY + 0.12,
       yChineLow: baseY + 0.27,
-      yBelt: baseY + 0.62,
-      yShoulder: baseY + 0.88,
-      yCrown: baseY + 0.96,
-      wBelly: 0.38,
-      wChineLow: 0.52,
-      wBelt: 0.58,
-      wShoulder: 0.5,
-      wCrown: 0.36,
+      yBelt: baseY + 0.59,
+      yShoulder: baseY + 0.79,
+      yCrown: baseY + 0.86,
+      wBelly: 0.36,
+      wChineLow: 0.5,
+      wBelt: 0.56,
+      wShoulder: 0.48,
+      wCrown: 0.34,
     },
-    // s6: Mid engine cowling
+    // s6: Mid engine cowling (tightened smoothly toward nose spinner)
     {
       z: 1.98 * fS,
-      yBot: baseY + 0.18,
+      yBot: baseY + 0.2,
       yChineLow: baseY + 0.32,
-      yBelt: baseY + 0.58,
-      yShoulder: baseY + 0.8,
-      yCrown: baseY + 0.88,
-      wBelly: 0.3,
-      wChineLow: 0.44,
-      wBelt: 0.5,
-      wShoulder: 0.42,
-      wCrown: 0.28,
+      yBelt: baseY + 0.56,
+      yShoulder: baseY + 0.71,
+      yCrown: baseY + 0.77,
+      wBelly: 0.24,
+      wChineLow: 0.36,
+      wBelt: 0.41,
+      wShoulder: 0.34,
+      wCrown: 0.22,
     },
-    // s7: Forward propeller spinner collar / intake lip (`z = 2.34 * fS`)
+    // s7: Forward propeller spinner collar lip (`z = 2.34 * fS`, matched tightly to r = 0.21 spinner collar at y = baseY + 0.53)
     {
       z: 2.34 * fS,
-      yBot: baseY + 0.28,
-      yChineLow: baseY + 0.38,
-      yBelt: baseY + 0.56,
-      yShoulder: baseY + 0.72,
-      yCrown: baseY + 0.78,
-      wBelly: 0.2,
-      wChineLow: 0.3,
-      wBelt: 0.34,
-      wShoulder: 0.28,
-      wCrown: 0.18,
+      yBot: baseY + 0.31,
+      yChineLow: baseY + 0.39,
+      yBelt: baseY + 0.53,
+      yShoulder: baseY + 0.67,
+      yCrown: baseY + 0.74,
+      wBelly: 0.12,
+      wChineLow: 0.19,
+      wBelt: 0.22,
+      wShoulder: 0.19,
+      wCrown: 0.12,
     },
   ];
 
@@ -201,7 +201,7 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
   registerPart(cabinTub, 145, [0, qMm(baseY + 0.38), qMm(0.24 * fS)]);
   registerPart(cabinRoof, 58, [0, qMm(baseY + 1.28), qMm(0.32 * fS)]);
 
-  // 2. Sculpted Engine Cowling (`s5..s7`) + Chin Carburetor Scoop + Cheek Cooling Louvers + Twin Exhaust Pipes
+  // 2. Sculpted Engine Cowling (`s5..s7`) + Solid Engine & Tailcone Firewalls + Chin Scoop & Cheek Louvers
   const engineCowl = extractHullPanel(
     hull,
     'engine_cowling',
@@ -210,9 +210,13 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     mats.nose
   );
   chassisGroup.add(engineCowl);
-  chassisGroup.add(buildHullStationBulkhead(hull, 'cowl_intake_baffle', 7, true, 0.016, mats.engine));
+  chassisGroup.add(
+    buildHullStationBulkhead(hull, 'engine_firewall', 5, false, 0.018, mats.chassis),
+    buildHullStationBulkhead(hull, 'cabin_tail_firewall', 2, true, 0.018, mats.chassis),
+    buildHullStationBulkhead(hull, 'cowl_intake_baffle', 7, true, 0.016, mats.engine)
+  );
 
-  // Spaced 5 mm forward of `s7` (`z = 2.340 * fS`) so `nose_spinner_collar` never coplanar-overlaps `engine_cowling` or `cowl_intake_baffle`
+  // Spaced 5 mm forward of `s7` (`z = 2.340 * fS`) so `nose_spinner_collar` matches the tightened cowl ring cleanly
   const spinnerCollar = revolveProfile(
     'nose_spinner_collar',
     [
@@ -223,16 +227,16 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     ],
     14,
     mats.collar,
-    { pos: [0, baseY + 0.56, 2.375 * fS], rotateX: Math.PI / 2 }
+    { pos: [0, baseY + 0.53, 2.375 * fS], rotateX: Math.PI / 2 }
   );
-  const chinScoop = buildChamferBox('cowl_chin_scoop', [0.28, 0.14, 0.52 * fS], 0.028, mats.intake, {
-    pos: [0, baseY + 0.21, 1.98 * fS],
+  const chinScoop = buildChamferBox('cowl_chin_scoop', [0.22, 0.12, 0.44 * fS], 0.024, mats.intake, {
+    pos: [0, baseY + 0.22, 1.92 * fS],
   });
   chassisGroup.add(spinnerCollar, chinScoop);
   for (const s of [1, -1] as const) {
     chassisGroup.add(
-      buildChamferBox(`cowl_cheek_intake_${s > 0 ? 'l' : 'r'}`, [0.1, 0.11, 0.36 * fS], 0.02, mats.intake, {
-        pos: [s * 0.32, baseY + 0.58, 2.12 * fS],
+      buildChamferBox(`cowl_cheek_intake_${s > 0 ? 'l' : 'r'}`, [0.06, 0.09, 0.34 * fS], 0.016, mats.intake, {
+        pos: [s * 0.445, baseY + 0.55, 1.86 * fS],
       }),
       sweepTube(
         `cowl_exhaust_${s > 0 ? 'l' : 'r'}`,
@@ -248,7 +252,7 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
       )
     );
   }
-  registerPart(engineCowl, 140, [0, qMm(baseY + 0.56), qMm(1.88 * fS)]);
+  registerPart(engineCowl, 140, [0, qMm(baseY + 0.53), qMm(1.88 * fS)]);
 
   // 3. Flush Windshield (`s4..s5` upper deck) + Aft Quarter Windows (`s2..s3` strips `2` & `9`)
   const windshield = extractHullPanel(
@@ -460,20 +464,38 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
   );
   addGearWheel('wheel_tail', 0, tailWheelR, -3.22 * fS, true, false, 0.55);
 
-  // 8. Dual-Seat Bush Cabin Interior
+  // 8. Dual-Seat Bush Cabin Interior — raised & scooted forward atop a steep stepped riser on a flat deck, plus rear expedition cargo pack
   buildDetailedCockpit({
     chassisGroup,
     xSeat: 0.24,
-    ySeat: baseY + 0.18,
-    zSeat: 0.26 * fS,
+    ySeat: baseY + 0.395,
+    zSeat: 0.42 * fS,
     dual: true,
     seatStyle: loadout.seatStyle,
     mats,
     registerPart,
     addSocket,
+    seatRiserHeight: 0.19,
+    floorLength: qMm(1.82 * fS),
+    floorZOffset: qMm(-0.22 * fS),
+    dashYOffset: -0.07,
+    dashZOffset: -0.04,
+    omitAftBulkhead: true,
   });
 
-  // 9. Nose Constant-Speed Tractor Propeller (`nose_prop`, cleanly spaced 80 mm forward of `nose_spinner_collar` at `2.485 * fS`!)
+  // Rear expedition cargo crate & avionics battery pack seated on the flat aft cabin deck in front of `cabin_tail_firewall`
+  const cargoDeckY = qMm(baseY + 0.194);
+  const cargoGrp = new THREE.Group();
+  cargoGrp.name = 'cabin_aft_cargo';
+  cargoGrp.position.set(0, cargoDeckY, qMm(-0.42 * fS));
+  cargoGrp.add(
+    buildChamferBox('aft_cargo_crate', [0.56, 0.24, 0.36 * fS], 0.02, mats.spine, { pos: [-0.08, 0.12, 0] }),
+    buildChamferBox('aft_avionics_pack', [0.22, 0.18, 0.28 * fS], 0.016, mats.hub, { pos: [0.3, 0.09, -0.02 * fS] })
+  );
+  chassisGroup.add(cargoGrp);
+  registerPart(cargoGrp, 20, [0, qMm(cargoDeckY + 0.12), qMm(-0.42 * fS)]);
+
+  // 9. Nose Constant-Speed Tractor Propeller (`nose_prop`, aligned to lowered/tightened spinner collar at `y = baseY + 0.53`)
   const noseProp = buildArticulatedRotorAssembly({
     name: 'nose_prop',
     bladeCount: Math.max(2, Math.min(5, loadout.rotorBladeCount)),
@@ -486,7 +508,7 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
   addThrusterNode(
     {
       name: 'nose_prop',
-      position: [0, qMm(baseY + 0.56), qMm(2.485 * fS)],
+      position: [0, qMm(baseY + 0.53), qMm(2.485 * fS)],
       rotation: [Math.PI / 2, 0, 0],
       maxThrust: Math.round(7800 * tScale),
       torqueRatio: 0.03,
@@ -500,11 +522,13 @@ export function buildPropPlaneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     noseProp
   );
 
-  const chassisBoxSize: [number, number, number] = [1.34, 1.32, qMm(5.3 * fS)];
+  // Keep BushFuselage_Col inboard of hinged door_fl/door_fr (x = ±0.536),
+  // and BushWing_Col forward of trailing-edge flap_l/flap_r (zMax = 0.114*fS) & above under-wing pods (yMax = wingRootY - 0.023)
+  const chassisBoxSize: [number, number, number] = [0.98, 1.32, qMm(5.3 * fS)];
   const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.68), qMm(-0.35 * fS)];
   chassisColliders.push(
     { name: 'BushFuselage_Col', size: chassisBoxSize, center: chassisBoxCenter },
-    { name: 'BushWing_Col', size: [qMm(halfSpan * 1.9), 0.18, qMm(1.32 * fS)], center: [0, qMm(wingRootY + 0.06), wingRootZ] }
+    { name: 'BushWing_Col', size: [qMm(halfSpan * 1.9), 0.14, qMm(0.82 * fS)], center: [0, qMm(wingRootY + 0.1), qMm(0.61 * fS)] }
   );
   const aeroCenter: [number, number, number] = [0, qMm(wingRootY), qMm(0.18 * fS)];
 

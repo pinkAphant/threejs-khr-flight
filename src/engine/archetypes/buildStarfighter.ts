@@ -165,7 +165,11 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
     mats.spine
   );
   chassisGroup.add(coreHull, reactorSpine);
-  chassisGroup.add(buildHullStationBulkhead(hull, 'starfighter_aft_plate', 0, false, 0.016, mats.chassis));
+  chassisGroup.add(
+    buildHullStationBulkhead(hull, 'starfighter_aft_plate', 0, false, 0.016, mats.chassis),
+    buildHullStationBulkhead(hull, 'sf_cockpit_aft_firewall', 2, true, 0.018, mats.chassis),
+    buildHullStationBulkhead(hull, 'sf_cockpit_fwd_firewall', 4, false, 0.016, mats.chassis)
+  );
   registerPart(coreHull, 340, [0, qMm(baseY + 0.38), qMm(-1.1 * fS)]);
   registerPart(reactorSpine, 110, [0, qMm(baseY + 0.78), qMm(-1.6 * fS)]);
 
@@ -480,8 +484,9 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
     );
   }
 
-  const chassisBoxSize: [number, number, number] = [1.44, 0.62, qMm(6.1 * fS)];
-  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.36), qMm(0.18 * fS)];
+  // Keep StarfighterCore_Col cleanly below hinged canopy (yMin = baseY + 0.563) and inboard of lower X-foils (x = ±0.962)
+  const chassisBoxSize: [number, number, number] = [1.44, 0.48, qMm(6.1 * fS)];
+  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.28), qMm(0.18 * fS)];
   chassisColliders.push(
     { name: 'StarfighterCore_Col', size: chassisBoxSize, center: chassisBoxCenter },
     { name: 'XFoilSpan_Col', size: [qMm(foilSpan * 2.05), 0.18, qMm(1.25 * fS)], center: [0, qMm(baseY + 0.86), qMm(-1.58 * fS)] }

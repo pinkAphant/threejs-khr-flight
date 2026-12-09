@@ -24,24 +24,55 @@ interface ShortcutHandlers {
   onEscape: () => void;
 }
 
+const TEXT_INPUT_TYPES = new Set(['text', 'search', 'email', 'url', 'password', 'number', 'tel']);
+
+function isTextEditingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  if (target instanceof HTMLTextAreaElement) return true;
+  if (target instanceof HTMLInputElement) {
+    return TEXT_INPUT_TYPES.has((target.type || 'text').toLowerCase());
+  }
+  return false;
+}
+
+function isFormControlTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLSelectElement ||
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLElement && target.isContentEditable)
+  );
+}
+
 export function useGarageShortcuts(handlers: ShortcutHandlers): void {
   const ref = useRef(handlers);
   ref.current = handlers;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLSelectElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) return;
       const h = ref.current;
-      if (h.mode === 'paint') {
-        if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ') {
+
+      // Global Ctrl+Z / Cmd+Z (Undo) and Ctrl+Shift+Z / Cmd+Shift+Z / Ctrl+Y / Cmd+Y (Redo)
+      // Works across Build, Trace, and Paint modes — even immediately after adjusting a slider, checkbox, or select.
+      if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+        if (isTextEditingTarget(e.target)) return;
+        const lowerKey = e.key.toLowerCase();
+        const isUndoKey = lowerKey === 'z' || e.code === 'KeyZ';
+        const isRedoYKey = (lowerKey === 'y' || e.code === 'KeyY') && !e.shiftKey;
+        if (h.mode !== 'test' && (isUndoKey || isRedoYKey)) {
           e.preventDefault();
-          if (e.shiftKey) h.onRedo();
+          if (isRedoYKey || e.shiftKey) h.onRedo();
           else h.onUndo();
-        } else if (e.code === 'KeyW') h.onTogglePaintWire?.();
+        }
+        return;
+      }
+
+      // Do not hijack single-key shortcuts while typing or interacting with form controls, or when Alt is held
+      if (e.altKey || isFormControlTarget(e.target)) return;
+
+      if (h.mode === 'paint') {
+        if (e.code === 'KeyW') h.onTogglePaintWire?.();
         else if (e.code === 'KeyH') h.onToggleDock();
         else if (e.code === 'Escape') h.onEscape();
         return;

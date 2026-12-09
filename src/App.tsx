@@ -33,10 +33,11 @@ import { ImportGateModal, type ImportGateModalConfig } from './components/Import
 import { PaintDock } from './components/PaintDock';
 import { useGarageShortcuts } from './hooks/useGarageShortcuts';
 import { useTraceController } from './hooks/useTraceController';
+import { useBuildHistory } from './hooks/useBuildHistory';
 
 function shouldAutoShowTouchControls(): boolean {
   if (typeof window === 'undefined') return false;
-  return navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
+  return navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
 }
 
 function downloadBuffer(buffer: ArrayBuffer, fileName: string): void {
@@ -61,11 +62,18 @@ export default function App() {
   const [testSource, setTestSource] = useState<'procedural' | 'imported' | 'traced'>('procedural');
   const testTelemetryRef = useRef<HTMLSpanElement>(null);
   const [ditherStyle, setDitherStyle] = useState(true);
-  const [groundLoadout, setGroundLoadout] = useState<VehicleLoadout>(DEFAULT_LOADOUT);
   const [envMode, setEnvMode] = useState<FlightEnvironmentMode>(ARCHETYPE_SPECS[DEFAULT_LOADOUT.archetype].defaultEnv);
   const [tailRotorOut, setTailRotorOut] = useState(false);
-  const [groundOffsets, setGroundOffsets] = useState<PartOffsetMap>({});
-  const [selectedPartName, setSelectedPartName] = useState<string | null>(null);
+  const handleArchetypeEnvSync = useCallback((nextEnv: FlightEnvironmentMode) => {
+    setEnvMode(nextEnv);
+    setTailRotorOut(false);
+  }, []);
+  const build = useBuildHistory(DEFAULT_LOADOUT, handleArchetypeEnvSync);
+  const groundLoadout = build.loadout;
+  const groundOffsets = build.offsets;
+  const selectedPartName = build.selectedPartName;
+  const setSelectedPartName = build.setSelectedPartName;
+  const updateLoadout = build.updateLoadout;
   const [doorsOpen, setDoorsOpen] = useState(false), [flipped, setFlipped] = useState(false), [xray, setXray] = useState(false);
   const [showPhysicsOverlays, setShowPhysicsOverlays] = useState(false), [showIkDots, setShowIkDots] = useState(false);
   const [steerSweep, setSteerSweep] = useState(false), [throttlePulse, setThrottlePulse] = useState(false);
@@ -90,17 +98,6 @@ export default function App() {
   const [paintWireframe, setPaintWireframe] = useState(false);
   const [brushThrough, setBrushThrough] = useState(false);
   const [activePaintPartId, setActivePaintPartId] = useState(1), [brushRadiusM, setBrushRadiusM] = useState(0.28);
-
-  const updateLoadout = useCallback((patch: Partial<VehicleLoadout>) => {
-    setGroundLoadout((prev) => {
-      const next = { ...prev, ...patch };
-      if (patch.archetype && patch.archetype !== prev.archetype) {
-        setEnvMode(ARCHETYPE_SPECS[patch.archetype].defaultEnv);
-        setTailRotorOut(false);
-      }
-      return next;
-    });
-  }, []);
 
   const resetTestRange = useCallback(() => {
     setTailRotorOut(false);
@@ -263,10 +260,30 @@ export default function App() {
     finally { setExporting(false); }
   }, [exporting, mode, testSource, rig, forwardAxis, trace.traceState, trace.guide]);
 
+  const handleGlobalUndo = useCallback(() => {
+    if (mode === 'paint') {
+      if (paintSessionRef.current && undoPaint(paintSessionRef.current)) setPaintVersion((v) => v + 1);
+    } else if (mode === 'trace') {
+      trace.undo();
+    } else if (mode === 'build') {
+      build.undo();
+    }
+  }, [mode, trace, build]);
+
+  const handleGlobalRedo = useCallback(() => {
+    if (mode === 'paint') {
+      if (paintSessionRef.current && redoPaint(paintSessionRef.current)) setPaintVersion((v) => v + 1);
+    } else if (mode === 'trace') {
+      trace.redo();
+    } else if (mode === 'build') {
+      build.redo();
+    }
+  }, [mode, trace, build]);
+
   useGarageShortcuts({
     mode,
-    onUndo: () => { if (paintSessionRef.current && undoPaint(paintSessionRef.current)) setPaintVersion((v) => v + 1); },
-    onRedo: () => { if (paintSessionRef.current && redoPaint(paintSessionRef.current)) setPaintVersion((v) => v + 1); },
+    onUndo: handleGlobalUndo,
+    onRedo: handleGlobalRedo,
     onToggleDoors: () => setDoorsOpen((v) => !v), onToggleFlip: () => setFlipped((v) => !v), onToggleXray: () => setXray((v) => !v),
     onToggleSteer: () => setSteerSweep((v) => !v), onToggleThrottle: () => setThrottlePulse((v) => !v), onToggleIkDots: () => setShowIkDots((v) => !v),
     onToggleDock: () => setDockCollapsed((v) => !v), onFireSlug: () => setFireSlugNonce((n) => n + 1), onResetPad: resetTestRange,
@@ -303,10 +320,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setStatusMessage(null)}
-            className={`absolute top-2.5 left-1/2 -translate-x-1/2 z-30 max-w-[90vw] truncate px-3 py-1 rounded-md border text-[11px] font-mono shadow-xl cursor-pointer ${
-              /error/i.test(statusMessage)
+            className={`absolute top-2.5 left-1/2 -translate-x-1/2 z-30 max-w-[90vw] truncate px-3 py-1 rounded-md border text-[11px] font-mono tabular-nums shadow-xl cursor-pointer ${
+              /error|reject/i.test(statusMessage)
                 ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
-                : 'bg-zinc-950/95 border-emerald-500/40 text-emerald-300'
+                : 'bg-zinc-950/95 border-zinc-700 text-zinc-200'
             }`}
             title="Click to dismiss"
           >
@@ -318,35 +335,69 @@ export default function App() {
           paintSession={paintSessionRef.current} paintWireframe={paintWireframe} doorsOpen={doorsOpen} flipped={flipped} xray={xray}
           showPhysicsOverlays={showPhysicsOverlays} showIkDots={showIkDots} steerSweep={steerSweep} throttlePulse={throttlePulse}
           fireSlugNonce={fireSlugNonce} resetPadNonce={resetPadNonce} selectedPartName={selectedPartName} onSelectPart={setSelectedPartName}
-          onToggleDoors={() => setDoorsOpen((v) => !v)} onPartOffsetCommit={(n, off) => setGroundOffsets((p) => ({ ...p, [n]: off }))}
+          onToggleDoors={() => setDoorsOpen((v) => !v)} onPartOffsetCommit={build.commitPartOffset}
           paintTool={paintTool} brushThrough={brushThrough} activePaintPartId={activePaintPartId} brushRadiusM={brushRadiusM}
           onPickPaintPartId={setActivePaintPartId} onPaintMutated={() => setPaintVersion((v) => v + 1)}
           traceGuide={trace.guide} traceState={trace.traceState} onTraceDot={trace.addSurfaceDot}
         />
 
         {mode === 'test' && touchControlsOn && (
-          <TestPadTouchControls showYaw={activeTestRig.thrusters.length > 0} showRoll={activeTestRig.archetype === 'helicopter' || activeTestRig.archetype === 'quad-drone'} doorsOpen={doorsOpen} onToggleDoors={() => setDoorsOpen((v) => !v)} onFireSlug={() => setFireSlugNonce((n) => n + 1)} onResetPad={resetTestRange} />
+          <TestPadTouchControls
+            envMode={envMode}
+            hasTailRotor={hasTailRotor}
+            tailRotorOut={tailRotorOut}
+            doorsOpen={doorsOpen}
+            onToggleTailRotorOut={() => setTailRotorOut((v) => !v)}
+            onToggleDoors={() => setDoorsOpen((v) => !v)}
+            onFireSlug={() => setFireSlugNonce((n) => n + 1)}
+            onResetPad={resetTestRange}
+          />
         )}
 
         {mode === 'trace' && (
-          <div className="absolute top-[max(0.625rem,env(safe-area-inset-top))] left-[max(0.625rem,env(safe-area-inset-left))] max-w-[calc(100%-1.25rem)] z-10 pointer-events-none flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-950/95 border border-zinc-800/90 text-[11px]">
+          <div className="absolute top-[max(0.625rem,env(safe-area-inset-top))] left-[max(0.625rem,env(safe-area-inset-left))] max-w-[calc(100%-1.25rem)] z-10 pointer-events-none flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-950/90 backdrop-blur-sm border border-zinc-800/90 text-[11px]">
             <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: curTraceSpec.colorHex }} />
             <span className="font-semibold text-zinc-100 whitespace-nowrap">{curTraceSpec.label}</span>
-            <span className="text-zinc-400 whitespace-nowrap hidden sm:inline">· Click {minTraceDots}+ dots {trace.traceState.openEdges.length > 0 ? '(cyan = shared seam)' : 'on ghost'} → Enter</span>
+            <span className="text-zinc-400 whitespace-nowrap hidden sm:inline">
+              · Place {minTraceDots}+ points to seal
+            </span>
           </div>
         )}
 
         {mode === 'paint' && paintParts.length === 0 && (
           <div className="absolute inset-0 z-10 flex items-center justify-center p-3 overflow-y-auto pointer-events-none">
             <div className="pointer-events-auto max-w-xs w-full max-h-full overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/95 p-4 text-center space-y-2.5 shadow-2xl">
-              <div className="text-xs font-semibold text-zinc-100">Exact Face Paint &amp; KHR Flight Rigging</div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">Drop any uncut <code className="text-zinc-200">.glb</code> or <code className="text-zinc-200">.gltf</code> to orient, tag propellers vs point-anywhere boosters, and fly on the Rapier + ecctrl Range.</p>
+              <div className="text-xs font-semibold text-zinc-100">Face Paint &amp; Part Rigging</div>
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                Import a <code className="text-zinc-200">.glb</code> or <code className="text-zinc-200">.gltf</code> to orient, assign parts, and fly.
+              </p>
               <label className="touch-target w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold whitespace-nowrap cursor-pointer">
                 <Upload className="w-4 h-4" /> Load .glb / .gltf
-                <input type="file" accept={UNIVERSAL_CAD_ACCEPT} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUploadFile(f, 'paint'); e.target.value = ''; }} />
+                <input
+                  type="file"
+                  accept={UNIVERSAL_CAD_ACCEPT}
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleUploadFile(f, 'paint');
+                    e.target.value = '';
+                  }}
+                />
               </label>
-              <button type="button" onClick={loadProceduralIntoPainter} className="touch-target w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold whitespace-nowrap cursor-pointer"><Plane className="w-3.5 h-3.5" />Load Current Hangar Craft</button>
-              <button type="button" onClick={() => openStarterGate('paint')} className="touch-target w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs whitespace-nowrap cursor-pointer"><Code2 className="w-3.5 h-3.5" /> Flight Starters</button>
+              <button
+                type="button"
+                onClick={loadProceduralIntoPainter}
+                className="touch-target w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-medium whitespace-nowrap cursor-pointer"
+              >
+                <Plane className="w-3.5 h-3.5" /> Load Current Craft
+              </button>
+              <button
+                type="button"
+                onClick={() => openStarterGate('paint')}
+                className="touch-target w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs whitespace-nowrap cursor-pointer"
+              >
+                <Code2 className="w-3.5 h-3.5" /> Starters
+              </button>
             </div>
           </div>
         )}
@@ -359,13 +410,23 @@ export default function App() {
       </div>
 
       {mode === 'build' && (
-        <GarageBuildDock {...sharedBuildProps} loadout={groundLoadout} onUpdateLoadout={updateLoadout} onResetOffsets={() => { setGroundOffsets({}); setSelectedPartName(null); }} />
+        <GarageBuildDock
+          {...sharedBuildProps}
+          loadout={groundLoadout}
+          canUndo={build.canUndo}
+          canRedo={build.canRedo}
+          onUndo={build.undo}
+          onRedo={build.redo}
+          onUpdateLoadout={updateLoadout}
+          onResetOffsets={build.resetOffsets}
+        />
       )}
 
       {mode === 'trace' && (
         <TraceDock
           hasGuide={Boolean(trace.guide)} traceState={trace.traceState} stepIdx={trace.stepIdx} wallThicknessCm={trace.wallThicknessCm}
           ghostOpacity={trace.ghostOpacity} doorsOpen={doorsOpen} dockCollapsed={dockCollapsed}
+          canUndo={trace.canUndo} canRedo={trace.canRedo} onUndo={trace.undo} onRedo={trace.redo}
           onSelectStep={trace.setStepIdx} onSealCurrentPanel={trace.sealCurrentPanel} onCycleSharedEdge={trace.cycleEdge}
           onUndoDraftDot={trace.popDraftDot} onClearDraft={trace.clearDraft} onResetAll={trace.resetAll}
           onSetWallThicknessCm={trace.setWallThicknessCm} onSetGhostOpacity={trace.updateGhostOpacity}

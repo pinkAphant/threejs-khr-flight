@@ -506,6 +506,79 @@ export function buildTubularSkidGear(opts: {
 }
 
 /**
+ * Builds a forged clamp bracket and chrome stub axle pin bridging a tubular landing skid runner
+ * cleanly to an outboard ground-handling caster wheel hub.
+ */
+export function buildSkidCasterBracket(opts: {
+  name: string;
+  side: 1 | -1;
+  runnerX: number;
+  runnerY: number;
+  runnerRadius: number;
+  wheelX: number;
+  wheelY: number;
+  wheelZ: number;
+  wheelWidth: number;
+  mats: CraftMaterialPalette;
+}): THREE.Group {
+  const { name, side, runnerX, runnerY, runnerRadius, wheelX, wheelY, wheelZ, wheelWidth, mats } = opts;
+  const grp = new THREE.Group();
+  grp.name = name;
+
+  const rX = qMm(side * Math.abs(runnerX));
+  const wX = qMm(side * Math.abs(wheelX));
+  const z = qMm(wheelZ);
+  // Stop axle pin ~25% inside wheel hub width so it sits solidly inside the hub without coplanar cap overlap
+  const axleTipX = qMm(wX - side * wheelWidth * 0.25);
+  const wheelInnerX = Math.abs(wX) - wheelWidth * 0.5;
+  const elbowAbsX = Math.min(wheelInnerX - 0.003, Math.abs(rX) + runnerRadius * 1.25 + 0.004);
+  const elbowX = qMm(side * elbowAbsX);
+
+  // Clamp cuff seated around the tubular skid runner (strictly narrower than elbowAbsX to prevent coplanar faces)
+  grp.add(
+    buildChamferBox(
+      `${name}_cuff`,
+      [runnerRadius * 2.24, runnerRadius * 2.24, runnerRadius * 2.5],
+      0.005,
+      mats.cuff,
+      { pos: [rX, qMm(runnerY), z] }
+    )
+  );
+
+  // Angled forged bracket arm from runner cuff up to the caster axle centerline
+  grp.add(
+    sweepTube(
+      `${name}_arm`,
+      [
+        [rX, qMm(runnerY), z],
+        [elbowX, qMm(wheelY), z],
+      ],
+      Math.max(0.011, runnerRadius * 0.42),
+      3,
+      6,
+      mats.strut
+    )
+  );
+
+  // Horizontal chrome stub axle bridging cleanly into the caster wheel hub
+  grp.add(
+    sweepTube(
+      `${name}_axle`,
+      [
+        [qMm(elbowX - side * 0.004), qMm(wheelY), z],
+        [axleTipX, qMm(wheelY), z],
+      ],
+      Math.max(0.009, runnerRadius * 0.34),
+      2,
+      6,
+      mats.chrome
+    )
+  );
+
+  return grp;
+}
+
+/**
  * Builds an oleo-pneumatic aircraft landing gear leg with upper trunnion, polished chrome shock piston,
  * and V-scissor torque links down to the wheel axle.
  */
@@ -550,36 +623,116 @@ export function buildDetailedCockpit(opts: {
   mats: CraftMaterialPalette;
   registerPart: (obj: THREE.Object3D, massKg: number, center: [number, number, number], articulated?: boolean) => void;
   addSocket: (name: string, pos: [number, number, number], color: number) => void;
+  /** Optional height (m) of a steep stepped stair/ladder riser seated on a flat lower cabin floor pan beneath the seats. */
+  seatRiserHeight?: number;
+  /** Optional custom floor pan Z length (m) and Z center offset relative to zSeat. */
+  floorLength?: number;
+  floorZOffset?: number;
+  /** Optional dashboard Y and Z offsets relative to default (ySeat + 0.34, zSeat + 0.58). */
+  dashYOffset?: number;
+  dashZOffset?: number;
+  /** Omit the freestanding seat-back slab when the craft already provides a full-hull aft firewall bulkhead. */
+  omitAftBulkhead?: boolean;
 }): void {
-  const { chassisGroup, xSeat, ySeat, zSeat, dual, seatStyle, mats, registerPart, addSocket } = opts;
+  const {
+    chassisGroup,
+    xSeat,
+    ySeat,
+    zSeat,
+    dual,
+    seatStyle,
+    mats,
+    registerPart,
+    addSocket,
+    seatRiserHeight = 0,
+    floorLength = 0.84,
+    floorZOffset = 0.09,
+    dashYOffset = 0,
+    dashZOffset = 0,
+    omitAftBulkhead = false,
+  } = opts;
   const tubW = dual ? Math.abs(xSeat) * 2 + 0.34 : 0.5;
+  const floorY = qMm(ySeat - seatRiserHeight - 0.025);
+  const floorZ = qMm(zSeat + floorZOffset);
 
   const floorGrp = new THREE.Group();
   floorGrp.name = 'chassis_floorplate';
-  floorGrp.position.set(0, qMm(ySeat - 0.025), qMm(zSeat + 0.09));
-  floorGrp.add(buildChamferBox('cockpit_floor_pan', [tubW, 0.036, 0.84], 0.008, mats.tub));
-  floorGrp.add(
-    buildChamferBox('cockpit_aft_bulkhead', [tubW * 0.94, 0.52, 0.045], 0.01, mats.tub, {
-      pos: [0, 0.27, -0.39],
-    })
-  );
-  chassisGroup.add(floorGrp);
-  registerPart(floorGrp, 22, [0, qMm(ySeat), qMm(zSeat + 0.09)]);
+  floorGrp.position.set(0, floorY, floorZ);
+  floorGrp.add(buildChamferBox('cockpit_floor_pan', [tubW, 0.036, floorLength], 0.008, mats.tub));
 
+  // Optional steep stepped stair / ladder seat riser platform sitting squarely on the flat cabin floor deck
+  if (seatRiserHeight >= 0.06) {
+    const rH = qMm(seatRiserHeight);
+    const localSeatZ = qMm(zSeat - floorZ);
+    const riserW = qMm(tubW * 0.94);
+    const step1H = qMm(rH * 0.5);
+    const step2H = qMm(rH - step1H);
+
+    // Lower wide step tread & structural base (sunk 4mm into floor pan to prevent coplanar faces)
+    floorGrp.add(
+      buildChamferBox('cockpit_riser_step_1', [riserW, qMm(step1H + 0.004), 0.56], 0.01, mats.chassis, {
+        pos: [0, qMm(0.014 + (step1H + 0.004) * 0.5), qMm(localSeatZ + 0.05)],
+      })
+    );
+    // Upper seat mounting platform resting atop step 1 (sunk 4mm into step 1)
+    floorGrp.add(
+      buildChamferBox('cockpit_riser_step_2', [riserW * 0.96, qMm(step2H + 0.004), 0.44], 0.01, mats.tub, {
+        pos: [0, qMm(0.018 + step1H - 0.004 + (step2H + 0.004) * 0.5), qMm(localSeatZ - 0.01)],
+      })
+    );
+    // Twin forward ladder/stair step rungs & side stringer rails for crisp industrial CAD readability
+    for (const s of [1, -1] as const) {
+      floorGrp.add(
+        sweepTube(
+          `cockpit_riser_rail_${s > 0 ? 'l' : 'r'}`,
+          [
+            [qMm(s * riserW * 0.42), 0.012, qMm(localSeatZ + 0.38)],
+            [qMm(s * riserW * 0.42), qMm(0.018 + rH - 0.004), qMm(localSeatZ + 0.22)],
+          ],
+          0.014,
+          3,
+          6,
+          mats.strut
+        )
+      );
+    }
+    floorGrp.add(
+      buildChamferBox('cockpit_riser_tread_low', [riserW * 0.78, 0.022, 0.075], 0.004, mats.strut, {
+        pos: [0, qMm(0.018 + rH * 0.32), qMm(localSeatZ + 0.34)],
+      }),
+      buildChamferBox('cockpit_riser_tread_mid', [riserW * 0.78, 0.022, 0.075], 0.004, mats.strut, {
+        pos: [0, qMm(0.018 + rH * 0.68), qMm(localSeatZ + 0.28)],
+      })
+    );
+  }
+
+  if (!omitAftBulkhead) {
+    floorGrp.add(
+      buildChamferBox('cockpit_aft_bulkhead', [tubW * 0.94, 0.52, 0.045], 0.01, mats.tub, {
+        pos: [0, qMm(seatRiserHeight + 0.27), qMm(zSeat - floorZ - 0.3)],
+      })
+    );
+  }
+  chassisGroup.add(floorGrp);
+  registerPart(floorGrp, 22, [0, qMm(floorY + seatRiserHeight * 0.5), floorZ]);
+
+  const dashY = qMm(ySeat + 0.34 + dashYOffset);
+  const dashZ = qMm(zSeat + 0.58 + dashZOffset);
+  const pedestalH = qMm(Math.max(0.24, dashY - 0.1 - (floorY + 0.012)));
   const dashGrp = new THREE.Group();
   dashGrp.name = 'dashboard';
-  dashGrp.position.set(0, qMm(ySeat + 0.34), qMm(zSeat + 0.58));
-  dashGrp.add(buildChamferBox('dash_glareshield', [tubW * 0.88, 0.11, 0.26], 0.022, mats.dash, { pos: [0, 0.08, 0] }));
+  dashGrp.position.set(0, dashY, dashZ);
+  dashGrp.add(buildChamferBox('dash_glareshield', [tubW * 0.88, 0.095, 0.24], 0.02, mats.dash, { pos: [0, 0.075, 0] }));
   dashGrp.add(
-    buildChamferBox('dash_panel', [tubW * 0.84, 0.22, 0.15], 0.015, mats.dash, {
+    buildChamferBox('dash_panel', [tubW * 0.84, 0.21, 0.14], 0.015, mats.dash, {
       pos: [0, -0.04, -0.02],
       rot: [-0.24, 0, 0],
     })
   );
-  // Center avionics console pedestal grounding the dashboard cleanly into the cockpit floor pan
+  // Center avionics console pedestal grounding the dashboard cleanly into the flat cockpit floor pan
   dashGrp.add(
-    buildChamferBox('dash_pedestal', [dual ? 0.18 : 0.22, 0.26, 0.22], 0.014, mats.tub, {
-      pos: [0, -0.23, -0.08],
+    buildChamferBox('dash_pedestal', [dual ? 0.18 : 0.22, pedestalH, 0.22], 0.014, mats.tub, {
+      pos: [0, qMm(-0.1 - pedestalH * 0.5), -0.08],
     })
   );
   const mfdOffsets = dual ? [-0.2, 0.2] : [-0.1, 0.1];
@@ -592,7 +745,7 @@ export function buildDetailedCockpit(opts: {
     );
   });
   chassisGroup.add(dashGrp);
-  registerPart(dashGrp, 16, [0, qMm(ySeat + 0.34), qMm(zSeat + 0.58)]);
+  registerPart(dashGrp, 16, [0, dashY, dashZ]);
 
   const seatXs = dual && seatStyle !== 'bench' ? [xSeat, -xSeat] : [dual ? 0 : xSeat];
   const seatWidth = dual && seatStyle === 'bench' ? Math.abs(xSeat) * 2 + 0.42 : 0.44;
@@ -628,17 +781,19 @@ export function buildDetailedCockpit(opts: {
   });
 
   const pilotX = dual ? Math.abs(xSeat) : xSeat;
+  const stickBaseY = seatRiserHeight >= 0.06 ? qMm(floorY + 0.036) : qMm(ySeat + 0.04);
+  const stickTopLocalY = qMm(ySeat + 0.35 - stickBaseY);
   const stickGrp = new THREE.Group();
   stickGrp.name = 'flight_stick';
-  stickGrp.position.set(qMm(pilotX), qMm(ySeat + 0.04), qMm(zSeat + 0.36));
+  stickGrp.position.set(qMm(pilotX), stickBaseY, qMm(zSeat + 0.39));
   stickGrp.add(buildChamferBox('stick_boot', [0.1, 0.05, 0.1], 0.015, mats.dash));
   stickGrp.add(
     sweepTube(
       'stick_column',
       [
         [0, 0.02, 0],
-        [0, 0.18, -0.02],
-        [0, 0.31, 0.015],
+        [0, qMm(stickTopLocalY * 0.56), -0.02],
+        [0, stickTopLocalY, 0.015],
       ],
       0.018,
       6,
@@ -648,7 +803,7 @@ export function buildDetailedCockpit(opts: {
   );
   stickGrp.add(
     buildChamferBox('stick_grip_head', [0.055, 0.075, 0.065], 0.014, mats.bolster, {
-      pos: [0, 0.33, 0.02],
+      pos: [0, qMm(stickTopLocalY + 0.02), 0.02],
       rot: [0.18, 0, 0],
     })
   );

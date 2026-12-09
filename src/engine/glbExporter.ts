@@ -39,9 +39,54 @@ function writeFaceNormalsRange(pos: THREE.BufferAttribute, nrm: THREE.BufferAttr
   }
 }
 
-function bakeFlatNormalsForExport(root: THREE.Object3D, tempGeos: THREE.BufferGeometry[]): void {
+function shouldStripExportTexture(tex: THREE.Texture | null | undefined): boolean {
+  if (!tex) return false;
+  if (tex.userData?._cadProceduralGrain === true) return true;
+  if (tex instanceof THREE.DataTexture) return true;
+  return false;
+}
+
+function sanitizeExportMaterial(
+  mat: THREE.Material,
+  cache: Map<THREE.Material, THREE.Material>,
+  tempMats: THREE.Material[]
+): THREE.Material {
+  const hit = cache.get(mat);
+  if (hit) return hit;
+
+  if (mat instanceof THREE.MeshStandardMaterial) {
+    const stripMap = shouldStripExportTexture(mat.map);
+    const stripRough = shouldStripExportTexture(mat.roughnessMap);
+    const stripMetal = shouldStripExportTexture(mat.metalnessMap);
+    if (stripMap || stripRough || stripMetal) {
+      const cloned = mat.clone();
+      if (stripMap) cloned.map = null;
+      if (stripRough) cloned.roughnessMap = null;
+      if (stripMetal) cloned.metalnessMap = null;
+      cloned.needsUpdate = true;
+      cache.set(mat, cloned);
+      tempMats.push(cloned);
+      return cloned;
+    }
+  }
+  cache.set(mat, mat);
+  return mat;
+}
+
+function bakeFlatNormalsForExport(
+  root: THREE.Object3D,
+  tempGeos: THREE.BufferGeometry[],
+  tempMats: THREE.Material[]
+): void {
+  const matCache = new Map<THREE.Material, THREE.Material>();
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh) || !obj.geometry) return;
+    if (Array.isArray(obj.material)) {
+      obj.material = obj.material.map((m) => (m ? sanitizeExportMaterial(m, matCache, tempMats) : m));
+    } else if (obj.material) {
+      obj.material = sanitizeExportMaterial(obj.material, matCache, tempMats);
+    }
+
     const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone();
     const pos = geo.attributes.position as THREE.BufferAttribute | undefined;
     if (!pos || pos.count < 3) {
@@ -338,8 +383,9 @@ export async function exportVehicleGlb(
   const clone = rig.root.clone(true);
   if (forwardAxis === '-Z') clone.rotation.y = Math.PI;
   const tempGeos: THREE.BufferGeometry[] = [];
+  const tempMats: THREE.Material[] = [];
   try {
-    bakeFlatNormalsForExport(clone, tempGeos);
+    bakeFlatNormalsForExport(clone, tempGeos, tempMats);
     const jointBounds = measureJointBounds(clone, rig.joints);
     const colliders: readonly ChassisColliderBox[] =
       rig.chassisColliders.length > 0
@@ -361,5 +407,6 @@ export async function exportVehicleGlb(
     return { buffer, validation: await validateFlightKhrBuffer(buffer, rig, colliders, sceneTune) };
   } finally {
     for (const g of tempGeos) g.dispose();
+    for (const m of tempMats) m.dispose();
   }
 }

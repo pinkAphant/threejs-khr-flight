@@ -34,7 +34,6 @@ export function buildQuadDroneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     chassisColliders,
     registerPart,
     addSocket,
-    addGearWheel,
     addThrusterNode,
   } = ctx;
 
@@ -308,7 +307,7 @@ export function buildQuadDroneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     );
     armGrp.add(motorCan, navPod);
 
-    // Optional annular carbon ducted-fan shroud ring (`wingtipPods` toggle)
+    // Optional annular carbon ducted-fan shroud ring (`wingtipPods` toggle) — closed loop for outward normals
     if (loadout.wingtipPods) {
       const rIn = propRadius + 0.035;
       const rOut = rIn + 0.045;
@@ -321,6 +320,7 @@ export function buildQuadDroneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
           [rOut, -0.075],
           [rIn, -0.095],
           [rIn - 0.012, 0],
+          [rIn, 0.085],
         ],
         18,
         mats.nacelle,
@@ -387,7 +387,7 @@ export function buildQuadDroneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     );
   }
 
-  // 5. Bowed Tubular Cargo Skids + 4 Contact Wheels
+  // 5. Bowed Tubular Cargo Skids (pure skid landing gear — no wheels)
   for (const s of [1, -1] as const) {
     const skid = buildTubularSkidGear({
       name: `drone_skid_${s > 0 ? 'l' : 'r'}`,
@@ -398,23 +398,22 @@ export function buildQuadDroneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
       inwardCant: 0.18,
       mats,
     });
-    skid.position.set(qMm(s * 0.58 * wS), 0.03, 0);
+    skid.position.set(qMm(s * 0.58 * wS), 0.02, 0);
     chassisGroup.add(skid);
   }
-  const wheelScale = 0.42;
-  const wheelY = qMm(loadout.wheelPuck.radius * wheelScale);
-  const wheelX = qMm(0.58 * wS + 0.028 + loadout.wheelPuck.width * wheelScale * 0.5 + 0.01);
-  addGearWheel('wheel_fl', wheelX, wheelY, 0.56 * fS, true, false, wheelScale);
-  addGearWheel('wheel_fr', -wheelX, wheelY, 0.56 * fS, true, false, wheelScale);
-  addGearWheel('wheel_rl', wheelX, wheelY, -0.56 * fS, false, true, wheelScale);
-  addGearWheel('wheel_rr', -wheelX, wheelY, -0.56 * fS, false, true, wheelScale);
 
   addSocket('Socket_Payload_Bay', [0, qMm(baseY + 0.08), 0], 0xf59e0b);
   addSocket('Socket_Seat', [0, qMm(baseY + 0.42), qMm(0.18 * fS)], 0xe879f9);
 
-  const chassisBoxSize: [number, number, number] = [qMm(2.15 * wS), 0.72, qMm(2.15 * fS)];
-  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.36), 0];
-  chassisColliders.push({ name: 'QuadFrame_Col', size: chassisBoxSize, center: chassisBoxCenter });
+  // Keep QuadFrame_Col bottom cleanly above hinged ventral cargo_ramp (yMax = baseY + 0.111)
+  // and give the tubular skids dedicated low-profile runway contact colliders
+  const chassisBoxSize: [number, number, number] = [qMm(2.15 * wS), 0.56, qMm(2.15 * fS)];
+  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.44), 0];
+  chassisColliders.push(
+    { name: 'QuadFrame_Col', size: chassisBoxSize, center: chassisBoxCenter },
+    { name: 'DroneSkid_L_Col', size: [0.12, 0.08, qMm(1.56 * fS)], center: [qMm(0.58 * wS), 0.06, 0] },
+    { name: 'DroneSkid_R_Col', size: [0.12, 0.08, qMm(1.56 * fS)], center: [qMm(-0.58 * wS), 0.06, 0] }
+  );
 
   return {
     chassisBoxSize,

@@ -15,6 +15,7 @@ import { computeCompositeMass, disposeObjectTree, type PartMassItem } from './ma
 import { buildWheelPuckGroup } from './wheelMaker';
 import { qMm } from './cadLoft';
 import { applyRgb555ShaderToScene, createCraftMaterials } from './cad/cadMaterials';
+import { beginHullAudit, endHullAudit, type IndexedCraftHull } from './cad/cadHull';
 import type { VehicleBuildContext } from './cad/buildContext';
 import { buildHelicopterArchetype } from './archetypes/buildHelicopter';
 import { buildQuadDroneArchetype } from './archetypes/buildQuadDrone';
@@ -47,6 +48,7 @@ export interface BuiltVehicleRig {
   flightTune?: Partial<KhrFlightConfig>;
   ikDots: { name: string; position: [number, number, number]; color: number }[];
   vacantSockets?: VacantSocketPreview[];
+  hulls?: readonly IndexedCraftHull[];
   dispose: () => void;
 }
 
@@ -177,18 +179,25 @@ export function buildProceduralVehicle(
     addThrusterNode,
   };
 
-  const res =
-    spec.id === 'helicopter'
-      ? buildHelicopterArchetype(ctx)
-      : spec.id === 'quad-drone'
-        ? buildQuadDroneArchetype(ctx)
-        : spec.id === 'prop-plane'
-          ? buildPropPlaneArchetype(ctx)
-          : spec.id === 'supersonic-jet'
-            ? buildSupersonicJetArchetype(ctx)
-            : spec.id === 'starfighter'
-              ? buildStarfighterArchetype(ctx)
-              : buildJetpackArchetype(ctx);
+  beginHullAudit();
+  let res;
+  let builtHulls: IndexedCraftHull[] = [];
+  try {
+    res =
+      spec.id === 'helicopter'
+        ? buildHelicopterArchetype(ctx)
+        : spec.id === 'quad-drone'
+          ? buildQuadDroneArchetype(ctx)
+          : spec.id === 'prop-plane'
+            ? buildPropPlaneArchetype(ctx)
+            : spec.id === 'supersonic-jet'
+              ? buildSupersonicJetArchetype(ctx)
+              : spec.id === 'starfighter'
+                ? buildStarfighterArchetype(ctx)
+                : buildJetpackArchetype(ctx);
+  } finally {
+    builtHulls = endHullAudit();
+  }
 
   const mass = computeCompositeMass(
     massItems.length > 0 ? massItems : [{ massKg: spec.baseMassKg, center: res.chassisBoxCenter }]
@@ -212,6 +221,7 @@ export function buildProceduralVehicle(
     ...(res.flightTune ? { flightTune: res.flightTune } : {}),
     ikDots,
     vacantSockets,
+    hulls: builtHulls,
     dispose: () => {
       disposeObjectTree(root, { disposeTextures: false });
     },

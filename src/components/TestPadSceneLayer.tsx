@@ -4,7 +4,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { KeyboardControls, Stars, useKeyboardControls, type KeyboardControlsEntry } from '@react-three/drei';
 import { damp3 } from 'maath/easing';
 import { BallCollider, RigidBody, useRapier } from '@react-three/rapier';
-import { useButtonStore, useJoystickStore } from '@pinkaphant/ecctrl/input';
 import type { EcctrlVehicleHandle } from '@pinkaphant/ecctrl/vehicle';
 import type { EcctrlUserDataType } from '@pinkaphant/ecctrl';
 import {
@@ -21,11 +20,22 @@ import type { BuiltVehicleRig } from '../engine/vehicleBuilder';
 import type { FlightEnvironmentMode } from '../engine/vehicleSpecs';
 import { applyRgb555ShaderToScene, syncRgb555DitherStyle } from '../engine/cad/cadMaterials';
 import { exportVehicleGlb } from '../engine/glbExporter';
-import { buildFlightMovement, GROUND_RESET_MOVEMENT, ZERO_STICK, type FlightControlMode, type FlightKeyControl, type TestPadButton } from '../engine/flightControls';
-import { applyTestPadRoll, type TestPadTouchButton } from '../engine/testPadRoll';
+import {
+  buildFlightMovement,
+  GROUND_RESET_MOVEMENT,
+  touchFlightInput,
+  type FlightControlMode,
+  type FlightKeyControl,
+  type TestPadButton,
+} from '../engine/flightControls';
 import { createFlightAcceptanceSnapshot, type FlightAcceptanceSnapshot } from '../engine/flightAcceptance';
 import { measureNozzleExitOffsets } from '../engine/nozzleGeometry';
-import { installSingleMainRotorMixerPolicy } from '../engine/singleMainRotorMixer';
+import {
+  createHelicopterFlightState,
+  installSingleMainRotorMixerPolicy,
+  isSingleMainRotorPolicyInstalled,
+  stepSingleMainRotorHelicopter,
+} from '../engine/singleMainRotorMixer';
 import { TestPadObstacles } from './TestPadObstacles';
 import { ThrusterPlumeEmitter } from './ThrusterPlumeEmitter';
 
@@ -104,6 +114,7 @@ const camPrev = new THREE.Vector3(), camNext = new THREE.Vector3();
 const slugAim = new THREE.Vector3(), slugFrom = new THREE.Vector3(), chassisQuat = new THREE.Quaternion();
 const slugPool = 6, slugSpeed = 75;
 const slugUserData = { ecctrl: { excludeVehicleRay: true } } satisfies EcctrlUserDataType;
+const touchButtonsState: Partial<Record<TestPadButton, boolean>> = { boost: false, brake: false };
 
 function TestPadSim({
   rig,
@@ -134,11 +145,15 @@ function TestPadSim({
   const joints = useRef<KhrVehicleJointsHandle>(null);
   const doorsApplied = useRef(false);
   const [firedSlugs, setFiredSlugs] = useState<FiredSlug[]>([]);
+  const lastSlugNonceRef = useRef(fireSlugNonce);
+  const slugSeqRef = useRef(0);
   const follow = useRef<THREE.Vector3 | null>(null);
   const hudClock = useRef(0);
   const propulsionZeroed = useRef(false);
   const authoredThrust = useRef(new Map<object, number>());
   const authoredEnable = useRef(new Map<object, boolean>());
+  const heliStateRef = useRef(createHelicopterFlightState());
+  const heliCleanupRef = useRef<(() => void) | null>(null);
 
   const boosterNames = useMemo(
     () => new Set(rig.thrusters.filter((t) => !t.spinVisual).map((t) => t.name)),
@@ -178,9 +193,12 @@ function TestPadSim({
     effectiveFlightConfig?.controlMode ?? bundle.droneTune?.controlMode ?? 'VELOCITY';
 
   useEffect(() => {
-    if (rig.archetype !== 'helicopter' || !vehicle.current) return;
-    return installSingleMainRotorMixerPolicy(vehicle.current);
-  }, [rig.archetype]);
+    heliStateRef.current = createHelicopterFlightState();
+    return () => {
+      heliCleanupRef.current?.();
+      heliCleanupRef.current = null;
+    };
+  }, [rig.archetype, bundle]);
 
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -229,6 +247,7 @@ function TestPadSim({
           part?.setGravityScale(1, true);
         }
         for (const p of v.propellersInfo.values()) p.current.setThrottle?.(0);
+        heliStateRef.current = createHelicopterFlightState();
         v.setMovement(GROUND_RESET_MOVEMENT);
       },
       setPropulsionEnabled: (enabled) => {
@@ -282,7 +301,8 @@ function TestPadSim({
   }, [bundle, chassisCom, nozzleExitOffsets, rig, scene, world]);
 
   useEffect(() => {
-    if (fireSlugNonce <= 0) return;
+    if (fireSlugNonce <= 0 || fireSlugNonce === lastSlugNonceRef.current) return;
+    lastSlugNonceRef.current = fireSlugNonce;
     const v = vehicle.current, j = joints.current;
     if (!v?.body || !j) return;
     const intact = j.jointNames.filter((n) => !j.getJointRuntime(n)?.detached);
@@ -291,9 +311,10 @@ function TestPadSim({
     slugAim.set(t.x, t.y, t.z);
     slugFrom.set(fireSlugNonce % 2 ? -7.2 : 7.2, 2.2, 5.4).applyQuaternion(chassisQuat.set(q.x, q.y, q.z, q.w)).add(slugAim);
     const vel = slugAim.sub(slugFrom).setLength(slugSpeed);
+    const nextId = ++slugSeqRef.current;
     setFiredSlugs((prev) => [
       ...prev.slice(-(slugPool - 1)),
-      { id: fireSlugNonce, pos: [slugFrom.x, slugFrom.y, slugFrom.z], vel: [vel.x, vel.y, vel.z] },
+      { id: nextId, pos: [slugFrom.x, slugFrom.y, slugFrom.z], vel: [vel.x, vel.y, vel.z] },
     ]);
   }, [fireSlugNonce]);
 
@@ -318,9 +339,36 @@ function TestPadSim({
 
     let grounded = false;
     for (const w of v.wheelsInfo.values()) grounded ||= w.current.rayHit !== null;
-    const stick = useJoystickStore.getState().joysticks.default ?? ZERO_STICK;
-    const buttons = useButtonStore.getState().buttons as Partial<Record<TestPadTouchButton, boolean>>;
-    v.setMovement(applyTestPadRoll(buildFlightMovement(keys(), live.activeMode, grounded, stick, buttons), live.activeMode, grounded, buttons));
+    touchButtonsState.boost = touchFlightInput.boost;
+    touchButtonsState.brake = touchFlightInput.brake;
+    const movement = buildFlightMovement(
+      keys(),
+      live.activeMode,
+      grounded,
+      touchFlightInput.right,
+      touchButtonsState,
+      touchFlightInput.left
+    );
+    v.setMovement(movement);
+
+    if (rig.archetype === 'helicopter') {
+      if (!isSingleMainRotorPolicyInstalled(v) && v.propellersInfo.size >= 1) {
+        heliCleanupRef.current?.();
+        heliCleanupRef.current = installSingleMainRotorMixerPolicy(v);
+      }
+      if (isSingleMainRotorPolicyInstalled(v)) {
+        stepSingleMainRotorHelicopter({
+          vehicle: v,
+          joints: j,
+          input: movement,
+          config: bundle.droneTune,
+          grounded,
+          dt: world.timestep > 0 ? Math.min(world.timestep, 0.05) : dt,
+          state: heliStateRef.current,
+          propulsionZeroed: propulsionZeroed.current,
+        });
+      }
+    }
 
     if (doorsApplied.current !== live.doorsOpen) {
       doorsApplied.current = live.doorsOpen;
@@ -356,7 +404,7 @@ function TestPadSim({
         if (p.current.enable !== false) thrustN += (p.current.maxThrust ?? 0) * p.current.finalThrottle;
       }
       const yawDegPerSec = Math.round(THREE.MathUtils.radToDeg(v.currAngVel.y));
-      hud.textContent = `${live.activeMode} · ${spd.toFixed(1)} m/s · Alt ${alt.toFixed(1)}m · ${(thrustN / 1000).toFixed(1)} kN${live.tailRotorOut ? ` · TAIL OUT (${yawDegPerSec}°/s!)` : ''}`;
+      hud.textContent = `${spd.toFixed(1)} m/s · ${alt.toFixed(1)} m · ${(thrustN / 1000).toFixed(1)} kN${live.tailRotorOut ? ` · TAIL OUT ${yawDegPerSec}°/s` : ''}`;
     }
   });
 
