@@ -220,7 +220,7 @@ export function cycleSharedRingEdge(state: TraceShellState): TraceShellState {
 export function compileTracedShellGroup(state: TraceShellState): {
   root: THREE.Group; joints: KhrJointSpec[]; pivotsByName: Map<string, THREE.Group>;
 } {
-  const root = new THREE.Group(); root.name = 'Kolmogorov_Traced_PaperShell';
+  const root = new THREE.Group(); root.name = 'Traced_Airframe_Shell';
   const chassis = new THREE.Group(); chassis.name = 'Chassis'; root.add(chassis);
   const vertMap = new Map(state.vertices.map((v) => [v.id, v]));
   const joints: KhrJointSpec[] = [], pivotsByName = new Map<string, THREE.Group>();
@@ -315,7 +315,7 @@ function attachPanel(
 
 /**
  * Compiles a traced paper-shell vehicle into a complete drivable `BuiltVehicleRig`
- * with underbody spine, 4 Kolmogorov 12-gon wheel pucks, compound KHR colliders, and shell inertia.
+ * with underbody spine, 4 12-gon wheel pucks, compound KHR colliders, and shell inertia.
  */
 export function compileTracedShellToVehicleRig(
   state: TraceShellState,

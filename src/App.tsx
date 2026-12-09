@@ -60,7 +60,7 @@ export default function App() {
   const [mode, setMode] = useState<GarageMode>('build');
   const [testSource, setTestSource] = useState<'procedural' | 'imported' | 'traced'>('procedural');
   const testTelemetryRef = useRef<HTMLSpanElement>(null);
-  const [kolmoStyle, setKolmoStyle] = useState(false);
+  const [ditherStyle, setDitherStyle] = useState(true);
   const [groundLoadout, setGroundLoadout] = useState<VehicleLoadout>(DEFAULT_LOADOUT);
   const [envMode, setEnvMode] = useState<FlightEnvironmentMode>(ARCHETYPE_SPECS[DEFAULT_LOADOUT.archetype].defaultEnv);
   const [tailRotorOut, setTailRotorOut] = useState(false);
@@ -296,17 +296,17 @@ export default function App() {
       onDragLeave={() => { dragDepthRef.current = Math.max(0, dragDepthRef.current - 1); if (dragDepthRef.current === 0) setDragOver(false); }}
       onDrop={(e) => { e.preventDefault(); dragDepthRef.current = 0; setDragOver(false); const f = e.dataTransfer.files?.[0]; if (f) handleUploadFile(f, mode === 'trace' ? 'trace' : 'paint'); }}
     >
-      <GarageHeader mode={mode} kolmoStyle={kolmoStyle} forwardAxis={forwardAxis} exporting={exporting} lastValidation={lastValidation} onSetMode={(m) => { setMode(m); if (m === 'trace' && !trace.guide) trace.useProceduralAsGuide(); }} onToggleKolmoStyle={() => setKolmoStyle((v) => !v)} onSetForwardAxis={setForwardAxis} onExportGlb={handleExportGlb} />
+      <GarageHeader mode={mode} ditherStyle={ditherStyle} forwardAxis={forwardAxis} exporting={exporting} lastValidation={lastValidation} onSetMode={(m) => { setMode(m); if (m === 'trace' && !trace.guide) trace.useProceduralAsGuide(); }} onToggleDitherStyle={() => setDitherStyle((v) => !v)} onSetForwardAxis={setForwardAxis} onExportGlb={handleExportGlb} />
 
       <div className="relative flex-1 min-h-0 flex">
         {statusMessage && (
           <button
             type="button"
             onClick={() => setStatusMessage(null)}
-            className={`absolute top-2.5 left-1/2 -translate-x-1/2 z-30 max-w-[90vw] truncate px-3 py-1 rounded-full border text-[11px] font-mono shadow-xl backdrop-blur cursor-pointer ${
+            className={`absolute top-2.5 left-1/2 -translate-x-1/2 z-30 max-w-[90vw] truncate px-3 py-1 rounded-md border text-[11px] font-mono shadow-xl cursor-pointer ${
               /error/i.test(statusMessage)
-                ? 'bg-rose-950/90 border-rose-500/50 text-rose-200'
-                : 'bg-zinc-950/90 border-emerald-500/40 text-emerald-300'
+                ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                : 'bg-zinc-950/95 border-emerald-500/40 text-emerald-300'
             }`}
             title="Click to dismiss"
           >
@@ -314,7 +314,7 @@ export default function App() {
           </button>
         )}
         <GarageScene
-          kolmoStyle={kolmoStyle} testTelemetryRef={testTelemetryRef} mode={mode} envMode={envMode} tailRotorOut={tailRotorOut} rig={rig} testRig={activeTestRig}
+          ditherStyle={ditherStyle} testTelemetryRef={testTelemetryRef} mode={mode} envMode={envMode} tailRotorOut={tailRotorOut} rig={rig} testRig={activeTestRig}
           paintSession={paintSessionRef.current} paintWireframe={paintWireframe} doorsOpen={doorsOpen} flipped={flipped} xray={xray}
           showPhysicsOverlays={showPhysicsOverlays} showIkDots={showIkDots} steerSweep={steerSweep} throttlePulse={throttlePulse}
           fireSlugNonce={fireSlugNonce} resetPadNonce={resetPadNonce} selectedPartName={selectedPartName} onSelectPart={setSelectedPartName}
@@ -329,7 +329,7 @@ export default function App() {
         )}
 
         {mode === 'trace' && (
-          <div className="absolute top-[max(0.625rem,env(safe-area-inset-top))] left-[max(0.625rem,env(safe-area-inset-left))] max-w-[calc(100%-1.25rem)] z-10 pointer-events-none flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-950/85 border border-zinc-800/90 text-[11px] backdrop-blur">
+          <div className="absolute top-[max(0.625rem,env(safe-area-inset-top))] left-[max(0.625rem,env(safe-area-inset-left))] max-w-[calc(100%-1.25rem)] z-10 pointer-events-none flex items-center gap-2 px-2.5 py-1 rounded-md bg-zinc-950/95 border border-zinc-800/90 text-[11px]">
             <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: curTraceSpec.colorHex }} />
             <span className="font-semibold text-zinc-100 whitespace-nowrap">{curTraceSpec.label}</span>
             <span className="text-zinc-400 whitespace-nowrap hidden sm:inline">· Click {minTraceDots}+ dots {trace.traceState.openEdges.length > 0 ? '(cyan = shared seam)' : 'on ghost'} → Enter</span>
@@ -338,7 +338,7 @@ export default function App() {
 
         {mode === 'paint' && paintParts.length === 0 && (
           <div className="absolute inset-0 z-10 flex items-center justify-center p-3 overflow-y-auto pointer-events-none">
-            <div className="pointer-events-auto max-w-xs w-full max-h-full overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/90 backdrop-blur p-4 text-center space-y-2.5 shadow-2xl">
+            <div className="pointer-events-auto max-w-xs w-full max-h-full overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/95 p-4 text-center space-y-2.5 shadow-2xl">
               <div className="text-xs font-semibold text-zinc-100">Exact Face Paint &amp; KHR Flight Rigging</div>
               <p className="text-[11px] text-zinc-400 leading-relaxed">Drop any uncut <code className="text-zinc-200">.glb</code> or <code className="text-zinc-200">.gltf</code> to orient, tag propellers vs point-anywhere boosters, and fly on the Rapier + ecctrl Range.</p>
               <label className="touch-target w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-semibold whitespace-nowrap cursor-pointer">

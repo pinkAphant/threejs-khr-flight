@@ -101,12 +101,12 @@ export const TraceDock: React.FC<TraceDockProps> = ({
               type="button"
               onClick={onTestDrive}
               className="touch-target inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-              title="Compile traced paper-shell with Kolmogorov wheels and drive on Test Pad"
+              title="Compile traced paper-shell craft and fly on the Flight Range"
             >
               <Play className="w-3 h-3" /> Test Flight
             </button>
           )}
-          <button type="button" onClick={onToggleDock} className="touch-target inline-flex items-center justify-center p-0.5 text-zinc-400 hover:text-zinc-100 cursor-pointer" title="Collapse/expand dock [H]">
+          <button type="button" aria-label={dockCollapsed ? 'Expand trace dock' : 'Collapse trace dock'} onClick={onToggleDock} className="touch-target inline-flex items-center justify-center p-0.5 text-zinc-400 hover:text-zinc-100 cursor-pointer" title="Collapse/expand dock [H]">
             {dockCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>

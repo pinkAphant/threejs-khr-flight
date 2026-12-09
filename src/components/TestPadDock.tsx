@@ -103,7 +103,7 @@ export const TestPadDock: React.FC<TestPadDockProps> = ({
             onClick={onToggleTailRotorOut}
             className={`touch-target inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded border font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               tailRotorOut
-                ? 'bg-rose-600 border-rose-400 text-white animate-pulse'
+                ? 'bg-rose-600 border-rose-400 text-white'
                 : 'bg-rose-500/15 hover:bg-rose-500/30 border-rose-500/45 text-rose-200'
             }`}
             title="Shoot out / restore the Helicopter anti-torque tail rotor to test real Rapier main-rotor spinout [X]"
@@ -158,6 +158,7 @@ export const TestPadDock: React.FC<TestPadDockProps> = ({
         <span ref={telemetryRef} className="inline-block max-w-[34vw] sm:max-w-[310px] md:max-w-none truncate whitespace-nowrap text-[10px] text-cyan-300" />
         <button
           type="button"
+          aria-label={dockCollapsed ? 'Expand test range dock' : 'Collapse test range dock'}
           onClick={onToggleDock}
           className="touch-target inline-flex items-center justify-center p-0.5 text-zinc-400 hover:text-zinc-100 cursor-pointer"
         >

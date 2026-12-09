@@ -7,7 +7,7 @@ export const WHEEL_LIBRARY_PRESETS: { id: WheelPresetId; label: string }[] = [
   { id: 'five-spoke', label: '5-Spoke Alloy' },
   { id: 'turbofan', label: 'Aero Turbofan' },
   { id: 'beadlock', label: '4x4 Beadlock' },
-  { id: 'lunar-mesh', label: 'Apollo Lunar Mesh' },
+  { id: 'lunar-mesh', label: 'Woven Wire Mesh' },
 ];
 
 const capCache = new Map<string, THREE.CanvasTexture>();
@@ -45,7 +45,7 @@ function getWheelCapTexture(preset: WheelPresetId, rimRatio: number): THREE.Canv
   const rRim = C * clampedRatio;
 
   if (preset === 'steelie') {
-    // Classic 90s truck silver steelie (matches refs/kolmogorov-pickup.jpg)
+    // Stamped utility steel wheel
     circle(ctx, C, C, rRim, '#adb4be');
     strokeCircle(ctx, C, C, rRim * 0.94, '#6e7682', 5 * U);
     circle(ctx, C, C, rRim * 0.82, '#9aa2ae');
@@ -109,7 +109,7 @@ function getWheelCapTexture(preset: WheelPresetId, rimRatio: number): THREE.Canv
     drawLugs(ctx, C, rRim * 0.19, 5, '#1f2329', 4.5 * U);
     circle(ctx, C, C, rRim * 0.09, '#18181b');
   } else if (preset === 'turbofan') {
-    // Group B / Cyberpunk radial vane turbofan + gold lip + red centerlock
+    // Radial vane aero turbofan + gold lip + red centerlock
     circle(ctx, C, C, rRim, '#18181b');
     strokeCircle(ctx, C, C, rRim * 0.95, '#eab308', 6 * U);
     for (let i = 0; i < 16; i++) {
@@ -124,7 +124,7 @@ function getWheelCapTexture(preset: WheelPresetId, rimRatio: number): THREE.Canv
     circle(ctx, C, C, rRim * 0.26, '#27272a');
     circle(ctx, C, C, rRim * 0.15, '#ef4444');
   } else if (preset === 'lunar-mesh') {
-    // Apollo Lunar Rover woven titanium wire-mesh tire + gold/orange Kapton hub dome
+    // Woven titanium wire-mesh tire + thermal hub dome
     ctx.fillStyle = '#3f4652';
     ctx.fillRect(0, 0, S, S);
     circle(ctx, C, C, C, '#525b68');
@@ -248,7 +248,7 @@ function alignCapUvsToCarYZ(geo: THREE.BufferGeometry, R: number, startVert = 0,
 }
 
 /**
- * Builds a single-mesh Kolmogorov N-gon wheel puck (default 12-gon = 48 tris total, or 36 with outboard-only cap)
+ * Builds a single-mesh N-gon wheel puck (default 12-gon = 48 tris total, or 36 with outboard-only cap)
  * with spin axle aligned along local +-X for @pinkaphant/ecctrl/vehicle <ShapeCastWheel>,
  * pairing low-poly cylinder geometry with 2D rim and tire textures.
  */

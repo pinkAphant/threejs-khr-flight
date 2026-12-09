@@ -168,7 +168,7 @@ export const ImportGateModal: React.FC<ImportGateModalProps> = ({
   const starterList = GARAGE_PROCEDURAL_IMPORT_PRESETS;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+    <div role="dialog" aria-modal="true" aria-label={`Import Gate — ${config.fileName}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3">
       <div className="w-full max-w-4xl max-h-[92dvh] rounded-xl border border-zinc-800 bg-[#121318] shadow-2xl flex flex-col overflow-hidden">
         <div className="shrink-0 flex items-center justify-between gap-2 px-3.5 py-2 border-b border-zinc-800">
           <div className="flex items-center gap-2 text-xs font-semibold text-zinc-100 min-w-0">
@@ -176,7 +176,7 @@ export const ImportGateModal: React.FC<ImportGateModalProps> = ({
             <span className="truncate">Import Gate — {config.fileName}</span>
             <span className="text-[10px] font-normal text-cyan-300 whitespace-nowrap">Point nose along cyan +Z arrow</span>
           </div>
-          <button type="button" onClick={onCancel} className="touch-target inline-flex items-center justify-center p-1 text-zinc-400 hover:text-zinc-100 cursor-pointer">
+          <button type="button" aria-label="Close import dialog" onClick={onCancel} className="touch-target inline-flex items-center justify-center p-1 text-zinc-400 hover:text-zinc-100 cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -239,7 +239,7 @@ export const ImportGateModal: React.FC<ImportGateModalProps> = ({
                   <button type="button" onClick={() => setRotDeg([rotDeg[0], (rotDeg[1] + 180) % 360, rotDeg[2]])} className="touch-target inline-flex items-center px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 cursor-pointer">
                     180°
                   </button>
-                  <button type="button" onClick={() => setRotDeg([0, 0, 0])} className="touch-target inline-flex items-center p-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 cursor-pointer" title="Reset rotation">
+                  <button type="button" aria-label="Reset rotation" onClick={() => setRotDeg([0, 0, 0])} className="touch-target inline-flex items-center p-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 cursor-pointer" title="Reset rotation">
                     <RotateCcw className="w-3 h-3" />
                   </button>
                 </div>

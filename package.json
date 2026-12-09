@@ -5,15 +5,15 @@
   "description": "KHR Hangar — procedural helicopter, drone, prop plane, jet/spaceplane, 6DOF starfighter & jetpack CAD + KHR_physics_rigid_bodies + OMI_vehicle_thruster + @pinkaphant/ecctrl workbench.",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3002 --host=0.0.0.0",
+    "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview",
+    "preview": "vite preview --port=3000 --host=0.0.0.0",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.19.2",
     "@khr3/core": "^0.3.3",
-    "@pinkaphant/ecctrl": "^2.0.4-beta.15",
+    "@pinkaphant/ecctrl": "2.0.4-beta.18",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/rapier": "^2.2.0",
@@ -26,7 +26,7 @@
   },
   "overrides": {
     "@dimforge/rapier3d-compat": "0.19.2",
-    "@pinkaphant/ecctrl": "2.0.4-beta.15",
+    "@pinkaphant/ecctrl": "2.0.4-beta.18",
     "@types/three": "0.184.0",
     "three": "0.184.0",
     "csstype": "3.2.4"

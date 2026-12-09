@@ -2,7 +2,8 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { Bvh, GizmoHelper, GizmoViewport, Grid, Html, Line, OrbitControls, StatsGl, TransformControls } from '@react-three/drei';
-import { damp } from 'maath/easing';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { damp, damp3 } from 'maath/easing';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { FlightEnvironmentMode, GarageMode } from '../engine/vehicleSpecs';
 import type { BuiltVehicleRig } from '../engine/vehicleBuilder';
@@ -13,7 +14,7 @@ import {
 } from '../engine/paintSegmenter';
 import { cutWheelCylinderAtPoint } from '../engine/paintVehicleRig';
 import { PhysicsOverlays } from './PhysicsOverlays';
-import { KolmoEdgeOverlay } from './KolmoEdgeOverlay';
+import { CreaseEdgeOverlay } from './CreaseEdgeOverlay';
 import { FlightRenderDiagnostics } from './FlightRenderDiagnostics';
 import { bindWebGLContextLoss } from '../engine/webglContext';
 import { TraceSceneLayer } from './TraceSceneLayer';
@@ -24,7 +25,7 @@ const LazyTestPadSceneLayer = React.lazy(() => import('./TestPadSceneLayer'));
 export type PaintToolMode = 'face' | 'island' | 'brush' | 'fill' | 'wheel' | 'hole' | 'eyedropper';
 
 export interface GarageSceneProps {
-  kolmoStyle?: boolean;
+  ditherStyle?: boolean;
   mode: GarageMode;
   envMode: FlightEnvironmentMode;
   tailRotorOut: boolean;
@@ -32,33 +33,96 @@ export interface GarageSceneProps {
   testRig: BuiltVehicleRig;
   paintSession: PaintableMeshSession | null;
   paintWireframe?: boolean;
-  doorsOpen: boolean; flipped: boolean; xray: boolean;
-  showPhysicsOverlays: boolean; showIkDots: boolean; steerSweep: boolean; throttlePulse: boolean;
-  fireSlugNonce?: number; resetPadNonce?: number; testTelemetryRef: React.RefObject<HTMLSpanElement | null>;
-  selectedPartName: string | null; onSelectPart: (name: string | null) => void;
-  onToggleDoors: () => void; onPartOffsetCommit: (partName: string, offset: [number, number, number]) => void;
+  doorsOpen: boolean;
+  flipped: boolean;
+  xray: boolean;
+  showPhysicsOverlays: boolean;
+  showIkDots: boolean;
+  steerSweep: boolean;
+  throttlePulse: boolean;
+  fireSlugNonce?: number;
+  resetPadNonce?: number;
+  testTelemetryRef: React.RefObject<HTMLSpanElement | null>;
+  selectedPartName: string | null;
+  onSelectPart: (name: string | null) => void;
+  onToggleDoors: () => void;
+  onPartOffsetCommit: (partName: string, offset: [number, number, number]) => void;
   paintTool: PaintToolMode;
   brushThrough: boolean;
   activePaintPartId: number;
   brushRadiusM: number;
   onPickPaintPartId: (partId: number) => void;
   onPaintMutated: () => void;
-  traceGuide: HighPolyGuideBvh | null; traceState: TraceShellState;
+  traceGuide: HighPolyGuideBvh | null;
+  traceState: TraceShellState;
   onTraceDot: (pt: [number, number, number], normal: [number, number, number]) => void;
 }
 
-const _tmpVec = new THREE.Vector3(), _tmpNormal = new THREE.Vector3(), _invMat = new THREE.Matrix4();
+function detectSoftwareWebGL(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const probe = document.createElement('canvas');
+    const gl = (probe.getContext('webgl2') || probe.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /swiftshader|llvmpipe|software/i.test(renderer);
+  } catch {
+    return false;
+  }
+}
+
+const IS_SOFTWARE_GL = detectSoftwareWebGL();
+const SHOW_PERF_STATS =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('stats');
+
+const _tmpVec = new THREE.Vector3();
+const _tmpNormal = new THREE.Vector3();
+const _invMat = new THREE.Matrix4();
+const _hingeAxis = new THREE.Vector3();
+const _desiredCamPos = new THREE.Vector3();
+const _desiredCamTarget = new THREE.Vector3();
+const _frameBox = new THREE.Box3();
+const _frameSphere = new THREE.Sphere();
+
 const INTERNAL_NAMES = new Set([
   'engine', 'gearbox', 'fuel_tank', 'dashboard', 'steering_wheel', 'shifter', 'pedals',
-  'seat_fl', 'seat_fr', 'seat_bench', 'chassis_floorplate',
+  'seat_fl', 'seat_fr', 'seat_bench', 'seat_pilot', 'seat_copilot', 'flight_stick', 'chassis_floorplate',
 ]);
 
 function applyAxisAngle(node: THREE.Object3D, axis: [number, number, number], angle: number): void {
-  if (axis[0] !== 0) node.rotation.x = angle; else if (axis[1] !== 0) node.rotation.y = angle; else node.rotation.z = angle;
+  _hingeAxis.set(axis[0], axis[1], axis[2]);
+  if (_hingeAxis.lengthSq() < 1e-8) {
+    _hingeAxis.set(0, 1, 0);
+  } else {
+    _hingeAxis.normalize();
+  }
+  node.quaternion.setFromAxisAngle(_hingeAxis, angle);
+}
+
+function StudioEnvironmentLifecycle(): null {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const envRT = pmrem.fromScene(room, 0.04);
+    const prevEnv = scene.environment;
+    scene.environment = envRT.texture;
+    room.dispose();
+    pmrem.dispose();
+    return () => {
+      if (scene.environment === envRT.texture) {
+        scene.environment = prevEnv;
+      }
+      envRT.dispose();
+    };
+  }, [gl, scene]);
+  return null;
 }
 
 const SceneInner: React.FC<GarageSceneProps> = ({
-  kolmoStyle = false, mode, envMode, tailRotorOut, rig, testRig, paintSession, paintWireframe = false,
+  ditherStyle = true, mode, envMode, tailRotorOut, rig, testRig, paintSession, paintWireframe = false,
   doorsOpen, flipped, xray, showPhysicsOverlays, showIkDots, steerSweep, throttlePulse,
   fireSlugNonce = 0, resetPadNonce = 0, testTelemetryRef, selectedPartName, onSelectPart,
   onToggleDoors, onPartOffsetCommit, paintTool, brushThrough, activePaintPartId, brushRadiusM,
@@ -66,20 +130,36 @@ const SceneInner: React.FC<GarageSceneProps> = ({
 }) => {
   const { camera, controls } = useThree();
   const orbit = controls as OrbitControlsImpl | null;
-  const doorProgress = useRef(0), wheelSpin = useRef(0), steerPhase = useRef(0), paintingRef = useRef(false);
+  const craftGroupRef = useRef<THREE.Group | null>(null);
+  const doorProgress = useRef(0);
+  const flipProgress = useRef(0);
+  const wheelSpin = useRef(0);
+  const steerPhase = useRef(0);
+  const paintingRef = useRef(false);
+  const framingActiveRef = useRef(false);
   const mutatedRafRef = useRef<number | null>(null);
   const basePosMapRef = useRef<Map<string, THREE.Vector3>>(new Map());
   const hoverLoopRef = useRef<THREE.LineLoop | null>(null);
   const hoverFillRef = useRef<THREE.Mesh | null>(null);
+
+  const livePropsRef = useRef({ mode, doorsOpen, flipped, steerSweep, throttlePulse });
+  livePropsRef.current.mode = mode;
+  livePropsRef.current.doorsOpen = doorsOpen;
+  livePropsRef.current.flipped = flipped;
+  livePropsRef.current.steerSweep = steerSweep;
+  livePropsRef.current.throttlePulse = throttlePulse;
+
   const hoverGeo = useMemo(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
     return g;
   }, []);
+
   useEffect(() => () => {
     if (mutatedRafRef.current !== null) cancelAnimationFrame(mutatedRafRef.current);
     hoverGeo.dispose();
   }, [hoverGeo]);
+
   const [holePts, setHolePts] = useState<[number, number, number][]>([]);
   const [partBubble, setPartBubble] = useState<{ partId: number; pos: [number, number, number] } | null>(null);
 
@@ -118,19 +198,46 @@ const SceneInner: React.FC<GarageSceneProps> = ({
   }, [orbit]);
 
   useEffect(() => {
+    if (!orbit) return;
+    const cancelAutoFrame = () => {
+      framingActiveRef.current = false;
+    };
+    orbit.addEventListener('start', cancelAutoFrame);
+    return () => {
+      orbit.removeEventListener('start', cancelAutoFrame);
+    };
+  }, [orbit]);
+
+  useEffect(() => {
     const map = new Map<string, THREE.Vector3>();
     for (const [name, obj] of rig.partsByName) map.set(name, obj.position.clone());
     basePosMapRef.current = map;
   }, [rig]);
 
   useEffect(() => {
-    if (mode === 'test') return;
-    const span = Math.max(rig.chassisBoxSize[0], rig.chassisBoxSize[2], 2.2);
-    const dist = Math.min(8.5, Math.max(2.9, span * 0.72));
-    const targetY = Math.max(0.65, rig.chassisBoxSize[1] * 0.42);
-    camera.position.set(dist * 0.88, Math.max(1.75, dist * 0.48), dist);
-    if (orbit) { orbit.target.set(0, targetY, 0); orbit.update(); }
-  }, [camera, orbit, mode, rig.root.name]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (mode === 'test') {
+      framingActiveRef.current = false;
+      return;
+    }
+    rig.root.updateMatrixWorld(true);
+    _frameBox.setFromObject(rig.root);
+    if (_frameBox.isEmpty()) {
+      _desiredCamTarget.set(0, 0.9, 0);
+      _desiredCamPos.set(4.8, 2.6, 5.4);
+    } else {
+      _frameBox.getBoundingSphere(_frameSphere);
+      const cx = _frameSphere.center.x;
+      const cy = Math.max(0.55, _frameSphere.center.y * 0.92);
+      const cz = _frameSphere.center.z;
+      const radius = Math.max(1.35, _frameSphere.radius);
+      const halfFovRad = THREE.MathUtils.degToRad(19);
+      const fitDist = (radius / Math.sin(halfFovRad)) * 0.66;
+      const dist = Math.min(14.5, Math.max(3.4, fitDist));
+      _desiredCamTarget.set(cx, cy, cz);
+      _desiredCamPos.set(cx + dist * 0.72, cy + Math.max(1.15, dist * 0.34), cz + dist * 0.76);
+    }
+    framingActiveRef.current = true;
+  }, [mode, rig.root.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (mode !== 'build') return;
@@ -142,11 +249,19 @@ const SceneInner: React.FC<GarageSceneProps> = ({
       for (let cur: THREE.Object3D | null = obj; cur; cur = cur.parent) {
         if (INTERNAL_NAMES.has(cur.name) || cur.name.startsWith('wheel_')) { isInternal = true; break; }
       }
-      if (!isInternal) { mat.transparent = xray; mat.opacity = xray ? 0.22 : 1.0; mat.depthWrite = !xray; mat.needsUpdate = true; }
+      if (!isInternal) {
+        mat.transparent = xray;
+        mat.opacity = xray ? 0.22 : 1.0;
+        mat.depthWrite = !xray;
+        mat.needsUpdate = true;
+      }
     });
   }, [mode, rig, xray]);
 
-  const steerWheel = useMemo(() => rig.partsByName.get('steering_wheel'), [rig]);
+  const steerWheel = useMemo(
+    () => rig.partsByName.get('steering_wheel') ?? rig.partsByName.get('flight_stick'),
+    [rig]
+  );
   const wheelNodes = useMemo(
     () => rig.wheels.map((wheel) => ({ wheel, node: rig.partsByName.get(wheel.name) })),
     [rig]
@@ -165,16 +280,41 @@ const SceneInner: React.FC<GarageSceneProps> = ({
     initializedJointRigRef.current = null;
   }, [rig]);
 
+  const flipY = Math.max(1.8, rig.chassisBoxSize[1] + 1.2);
+
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
-    if (mode !== 'build') return;
+    const live = livePropsRef.current;
+
+    if (framingActiveRef.current && live.mode !== 'test') {
+      const movingPos = damp3(camera.position, _desiredCamPos, 0.16, rawDt);
+      let movingTarget = false;
+      if (orbit) {
+        movingTarget = damp3(orbit.target, _desiredCamTarget, 0.16, rawDt);
+        orbit.update();
+      }
+      if (!movingPos && !movingTarget) {
+        framingActiveRef.current = false;
+      }
+    }
+
+    if (live.mode !== 'build') return;
+
+    const prevFlip = flipProgress.current;
+    damp(flipProgress, 'current', live.flipped ? 1 : 0, 0.16, rawDt);
+    const fp = flipProgress.current;
+    if (craftGroupRef.current && fp !== prevFlip) {
+      craftGroupRef.current.position.set(0, flipY * fp, 0);
+      craftGroupRef.current.rotation.set(0, 0, Math.PI * fp);
+    }
+
     const previousProgress = doorProgress.current;
-    damp(doorProgress, 'current', doorsOpen ? 1 : 0, 0.14, rawDt);
+    damp(doorProgress, 'current', live.doorsOpen ? 1 : 0, 0.14, rawDt);
     const p = doorProgress.current;
-    const settled = p === previousProgress && !steerSweep && !throttlePulse;
+    const settled = p === previousProgress && !live.steerSweep && !live.throttlePulse;
     if (settled && settledMechanismsRef.current) return;
     settledMechanismsRef.current = settled;
-    if (steerSweep) steerPhase.current += dt * 2.4;
+    if (live.steerSweep) steerPhase.current += dt * 2.4;
 
     if (p !== previousProgress || initializedJointRigRef.current !== rig) {
       initializedJointRigRef.current = rig;
@@ -198,15 +338,15 @@ const SceneInner: React.FC<GarageSceneProps> = ({
       }
     }
 
-    if (steerWheel) steerWheel.rotation.z = steerSweep ? Math.sin(steerPhase.current) * 0.9 : 0;
-    const steerAngle = steerSweep ? Math.sin(steerPhase.current) * 0.45 : 0;
-    if (throttlePulse) wheelSpin.current += dt * 14;
+    if (steerWheel) steerWheel.rotation.z = live.steerSweep ? Math.sin(steerPhase.current) * 0.35 : 0;
+    const steerAngle = live.steerSweep ? Math.sin(steerPhase.current) * 0.45 : 0;
+    if (live.throttlePulse) wheelSpin.current += dt * 14;
     for (const { wheel, node } of wheelNodes) {
       if (!node) continue;
       if (wheel.steer) node.rotation.y = steerAngle;
-      if (throttlePulse && wheel.drive) node.rotation.x = wheelSpin.current;
+      if (live.throttlePulse && wheel.drive) node.rotation.x = wheelSpin.current;
     }
-    if (throttlePulse) {
+    if (live.throttlePulse) {
       for (const { thruster, blade } of thrusterBlades) {
         if (!thruster.spinVisual || !blade) continue;
         blade.rotation.y += dt * (thruster.invertTorque ? -36 : 36);
@@ -322,7 +462,6 @@ const SceneInner: React.FC<GarageSceneProps> = ({
   };
 
   const stopPainting = () => { if (paintingRef.current) { paintingRef.current = false; if (orbit) orbit.enabled = true; } };
-  const flipY = Math.max(1.8, rig.chassisBoxSize[1] + 1.2);
   const bubblePart = partBubble && paintSession ? paintSession.parts.get(partBubble.partId) ?? null : null;
   const holeCentroid = useMemo<[number, number, number] | null>(() => {
     if (holePts.length === 0) return null;
@@ -331,18 +470,28 @@ const SceneInner: React.FC<GarageSceneProps> = ({
     return [x / holePts.length, y / holePts.length, z / holePts.length];
   }, [holePts]);
 
+  const bgHex = ditherStyle ? '#0b0d13' : '#101217';
+
   return (
     <>
-      <color attach="background" args={[kolmoStyle ? '#06080e' : '#101115']} />
-      <ambientLight intensity={kolmoStyle ? 0.65 : 0.78} />
-      <directionalLight position={[10, 18, 12]} intensity={kolmoStyle ? 1.9 : 1.45} castShadow shadow-mapSize={[1024, 1024]} />
-      <directionalLight position={[-10, 6, -10]} color={kolmoStyle ? '#bae6fd' : '#ffffff'} intensity={kolmoStyle ? 0.7 : 0.52} />
+      <color attach="background" args={[bgHex]} />
+      <fog attach="fog" args={[bgHex, 34, 185]} />
+      <hemisphereLight args={['#cbd5e1', '#1e293b', ditherStyle ? 0.68 : 0.62]} />
+      <directionalLight
+        position={[11, 18, 12]}
+        color="#fff7ed"
+        intensity={ditherStyle ? 1.85 : 1.55}
+        castShadow={!IS_SOFTWARE_GL}
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
+      />
+      <directionalLight position={[-10, 6, -10]} color={ditherStyle ? '#bae6fd' : '#e2e8f0'} intensity={ditherStyle ? 0.65 : 0.48} />
       {mode !== 'test' && (
         <Grid args={[24, 24]} cellSize={0.5} cellThickness={0.5} cellColor="#27272a" sectionSize={2} sectionThickness={1} sectionColor="#3f3f46" fadeDistance={22} position={[0, 0.001, 0]} />
       )}
 
       {mode === 'paint' && (
-        <group position={[0, 0.015, 0]}>
+        <group position={[0, 0.02, 0]}>
           <mesh position={[0, 0, 2.7]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.025, 0.025, 1.1, 8]} />
             <meshBasicMaterial color="#22d3ee" />
@@ -357,7 +506,7 @@ const SceneInner: React.FC<GarageSceneProps> = ({
       {mode === 'build' && (
         <Bvh firstHitOnly>
           <group
-            position={flipped ? [0, flipY, 0] : [0, 0, 0]} rotation={flipped ? [0, 0, Math.PI] : [0, 0, 0]}
+            ref={craftGroupRef}
             onClick={(e) => {
               e.stopPropagation();
               let cur: THREE.Object3D | null = e.object;
@@ -367,7 +516,7 @@ const SceneInner: React.FC<GarageSceneProps> = ({
             onDoubleClick={(e) => { e.stopPropagation(); onToggleDoors(); }}
           >
             <primitive object={rig.root} />
-            {kolmoStyle && <KolmoEdgeOverlay root={rig.root} />}
+            {ditherStyle && <CreaseEdgeOverlay root={rig.root} />}
             <PhysicsOverlays rig={rig} showPhysicsOverlays={showPhysicsOverlays} showIkDots={showIkDots} throttlePulse={throttlePulse} />
             {selectedObj && (
               <TransformControls
@@ -470,7 +619,7 @@ const SceneInner: React.FC<GarageSceneProps> = ({
                 >
                   {bubblePart.locked ? 'Unlock' : 'Lock'}
                 </button>
-                <button type="button" onClick={() => setPartBubble(null)} className="px-1 text-zinc-500 hover:text-zinc-200 cursor-pointer">×</button>
+                <button type="button" aria-label="Close part menu" onClick={() => setPartBubble(null)} className="px-1 text-zinc-500 hover:text-zinc-200 cursor-pointer">×</button>
               </div>
             </Html>
           )}
@@ -481,7 +630,7 @@ const SceneInner: React.FC<GarageSceneProps> = ({
         <Suspense
           fallback={
             <Html center>
-              <div className="px-3 py-1.5 rounded-lg bg-zinc-950/90 border border-emerald-500/40 text-emerald-300 text-xs font-mono whitespace-nowrap shadow-xl">
+              <div className="px-3 py-1.5 rounded-lg bg-zinc-950/95 border border-emerald-500/40 text-emerald-300 text-xs font-mono whitespace-nowrap shadow-xl">
                 Loading Rapier physics…
               </div>
             </Html>
@@ -540,22 +689,35 @@ function WebGLContextLossLifecycle(): null {
 export const GarageScene: React.FC<GarageSceneProps> = (props) => {
   const [canvasKey, setCanvasKey] = useState(0);
   return (
-    <div className="relative flex-1 w-full h-full" onContextMenu={(e) => { if (props.mode === 'paint') e.preventDefault(); }}>
+    <div
+      className="relative flex-1 w-full h-full"
+      data-testid="garage-viewport"
+      data-mode={props.mode}
+      data-craft={props.rig.root.name}
+      onContextMenu={(e) => { if (props.mode === 'paint') e.preventDefault(); }}
+    >
       <CanvasErrorBoundary onReset={() => setCanvasKey((k) => k + 1)}>
         <Canvas
           key={canvasKey}
-          dpr={[1, 2]}
-          shadows
+          dpr={IS_SOFTWARE_GL ? 1 : [1, 2]}
+          shadows={!IS_SOFTWARE_GL}
+          gl={{
+            antialias: !IS_SOFTWARE_GL,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.08,
+          }}
           style={{ touchAction: 'none' }}
           onCreated={({ gl }) => {
             gl.domElement.style.touchAction = 'none';
           }}
-          camera={{ position: [8.5, 4.2, 9.2], fov: 38, near: 0.05, far: 360 }}
+          camera={{ position: [8.5, 4.2, 9.2], fov: 38, near: 0.06, far: 340 }}
           onPointerMissed={() => { if (props.mode === 'build') props.onSelectPart(null); }}
         >
           <WebGLContextLossLifecycle />
+          <StudioEnvironmentLifecycle />
           <SceneInner {...props} />
-          {import.meta.env.DEV && <StatsGl className="flight-stats" />}
+          {SHOW_PERF_STATS && <StatsGl className="flight-stats" />}
           {import.meta.env.DEV && <FlightRenderDiagnostics />}
         </Canvas>
       </CanvasErrorBoundary>

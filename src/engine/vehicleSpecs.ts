@@ -9,7 +9,7 @@ export type VehicleArchetypeId =
   | 'starfighter'
   | 'jetpack';
 
-export type FinishPresetId = 'cad-harlequin' | 'factory-gloss' | 'matte-primer' | 'kolmo-flat';
+export type FinishPresetId = 'cad-harlequin' | 'factory-gloss' | 'matte-primer' | 'studio-flat';
 export type WheelPresetId = 'steelie' | 'rally' | 'five-spoke' | 'turbofan' | 'beadlock' | 'lunar-mesh';
 export type ExportForwardAxis = '+Z' | '-Z';
 export type GarageMode = 'build' | 'trace' | 'paint' | 'test';
@@ -173,7 +173,7 @@ export interface ArchetypeSpec {
 export const ARCHETYPE_SPECS: Record<VehicleArchetypeId, ArchetypeSpec> = {
   helicopter: {
     id: 'helicopter',
-    label: 'Kolmogorov AH-6 Scout Helicopter',
+    label: 'Light Scout Rotorcraft',
     shortLabel: 'Heli',
     category: 'rotorcraft',
     controlMode: 'VELOCITY',
@@ -186,7 +186,7 @@ export const ARCHETYPE_SPECS: Record<VehicleArchetypeId, ArchetypeSpec> = {
   },
   'quad-drone': {
     id: 'quad-drone',
-    label: 'Kolmogorov Heavy Quadrotor',
+    label: 'Heavy Cargo Quadrotor',
     shortLabel: 'Drone',
     category: 'rotorcraft',
     controlMode: 'VELOCITY',
@@ -199,7 +199,7 @@ export const ARCHETYPE_SPECS: Record<VehicleArchetypeId, ArchetypeSpec> = {
   },
   'prop-plane': {
     id: 'prop-plane',
-    label: 'Kolmogorov STOL Bush Plane',
+    label: 'STOL Utility Bush Plane',
     shortLabel: 'Bush Plane',
     category: 'fixed-wing',
     controlMode: 'FLIGHT',
@@ -228,7 +228,7 @@ export const ARCHETYPE_SPECS: Record<VehicleArchetypeId, ArchetypeSpec> = {
   },
   'supersonic-jet': {
     id: 'supersonic-jet',
-    label: 'Kolmogorov Delta Spaceplane',
+    label: 'Delta Supersonic Spaceplane',
     shortLabel: 'Spaceplane',
     category: 'fixed-wing',
     controlMode: 'FLIGHT',
@@ -258,7 +258,7 @@ export const ARCHETYPE_SPECS: Record<VehicleArchetypeId, ArchetypeSpec> = {
   },
   starfighter: {
     id: 'starfighter',
-    label: 'Kolmogorov 6DOF Interceptor',
+    label: '6DOF Space Interceptor',
     shortLabel: 'Starfighter',
     category: 'spacecraft',
     controlMode: '6DOF',
@@ -285,7 +285,7 @@ export const ARCHETYPE_SPECS: Record<VehicleArchetypeId, ArchetypeSpec> = {
   },
   jetpack: {
     id: 'jetpack',
-    label: 'Kolmogorov Twin-Bell Jetpack',
+    label: 'Twin-Bell Vector Jetpack',
     shortLabel: 'Jetpack',
     category: 'personal',
     controlMode: 'VELOCITY',
@@ -312,7 +312,7 @@ export const DEFAULT_LOADOUT: VehicleLoadout = {
   archetype: 'helicopter',
   finish: 'cad-harlequin',
   drivetrain: 'awd',
-  wheelPuck: { ...DEFAULT_WHEEL_PUCK, radius: 0.26, width: 0.16, sides: 10 },
+  wheelPuck: { ...DEFAULT_WHEEL_PUCK, radius: 0.26, width: 0.16, sides: 12 },
   wingspanScale: 1.0,
   fuselageScale: 1.0,
   rideHeightM: 0.0,
@@ -327,27 +327,43 @@ export const DEFAULT_LOADOUT: VehicleLoadout = {
 };
 
 export const HARLEQUIN_PALETTE: Record<string, number> = {
-  chassis: 0x262930,
-  nose_cone: 0x3b6bc4,
-  fuselage_mid: 0x3dc4c9,
-  tail_boom: 0x9b55c7,
-  wing_main: 0x2d8a4e,
-  wing_flap: 0xe66a2e,
-  tail_fin: 0xf4be37,
-  canopy_frame: 0xd1322c,
-  door_front: 0xd1322c,
-  cargo_ramp: 0xc93b98,
-  rotor_hub: 0xf59e0b,
-  rotor_blade: 0xe2e8f0,
-  nozzle_bell: 0xf97316,
+  chassis: 0x22262e,
+  undertray: 0x181b22,
+  nose_cone: 0x2e64c2,
+  radome_tip: 0x1e222a,
+  fuselage_fore: 0x2899b8,
+  fuselage_mid: 0x35b8bf,
+  fuselage_aft: 0x267399,
+  spine_dorsal: 0x4b5d78,
+  intake_lip: 0xc8cfd8,
+  nacelle: 0x6f4bb8,
+  tail_boom: 0x8b4cc2,
+  wing_main: 0x28864b,
+  wing_tip: 0xf59e0b,
+  wing_flap: 0xe66525,
+  tail_fin: 0xf0b829,
+  canopy_frame: 0xc92e28,
+  door_front: 0xd63b30,
+  cargo_ramp: 0xbf388e,
+  rotor_hub: 0xe89611,
+  rotor_cuff: 0x475569,
+  rotor_blade: 0xdfe6ef,
+  nozzle_bell: 0xea6815,
+  nozzle_collar: 0x525b68,
   rcs_pod: 0x38bdf8,
   skid_strut: 0x64748b,
-  pylon_pod: 0xe25aa8,
-  interior_seat: 0x6f737a,
-  interior_dash: 0x33373f,
-  interior_stick: 0x84c93b,
+  oleo_chrome: 0xe2e8f0,
+  pylon_pod: 0xd94e9a,
+  interior_tub: 0x1d2026,
+  interior_seat: 0x5f6672,
+  interior_bolster: 0x3a3f48,
+  interior_dash: 0x2b3038,
+  interior_mfd: 0x06b6d4,
+  interior_stick: 0x7ec234,
   fuel_tank: 0xd97706,
   engine: 0xb91c1c,
+  nav_port: 0xef4444,
+  nav_stbd: 0x22c55e,
 };
 
 export function resolvePanelColor(
@@ -355,23 +371,37 @@ export function resolvePanelColor(
   finish: FinishPresetId
 ): number {
   if (finish === 'cad-harlequin') return HARLEQUIN_PALETTE[slot] ?? 0x71717a;
+
+  if (slot === 'nav_port' || slot === 'nav_stbd' || slot === 'oleo_chrome' || slot.startsWith('interior_')) {
+    return HARLEQUIN_PALETTE[slot] ?? 0x71717a;
+  }
+
   if (finish === 'matte-primer') {
-    if (slot === 'chassis' || slot === 'skid_strut' || slot === 'nozzle_bell') return 0x23262b;
-    if (slot === 'rotor_blade') return 0x3f3f46;
-    if (slot.startsWith('interior_')) return HARLEQUIN_PALETTE[slot];
-    return 0x7a808a;
+    if (slot === 'chassis' || slot === 'undertray' || slot === 'radome_tip') return 0x202329;
+    if (slot === 'skid_strut' || slot === 'nozzle_bell' || slot === 'nozzle_collar' || slot === 'rotor_cuff') return 0x363b44;
+    if (slot === 'rotor_blade' || slot === 'intake_lip') return 0xa1a8b3;
+    if (slot === 'wing_tip' || slot === 'wing_flap' || slot === 'tail_fin') return 0x9ca3af;
+    if (slot === 'spine_dorsal' || slot === 'fuselage_aft' || slot === 'nacelle') return 0x5f6670;
+    return 0x7a818c;
   }
-  if (finish === 'kolmo-flat') {
-    if (slot === 'chassis' || slot === 'skid_strut' || slot === 'nozzle_bell') return 0x262626;
-    if (slot === 'rotor_blade') return 0xd4d4d8;
-    if (slot === 'tail_fin' || slot === 'wing_flap') return 0xfbbf24;
-    if (slot.startsWith('interior_')) return HARLEQUIN_PALETTE[slot];
-    return 0x0284c7;
+
+  if (finish === 'studio-flat') {
+    if (slot === 'chassis' || slot === 'undertray' || slot === 'radome_tip') return 0x1f242d;
+    if (slot === 'skid_strut' || slot === 'nozzle_bell' || slot === 'nozzle_collar' || slot === 'rotor_cuff') return 0x3b4351;
+    if (slot === 'rotor_blade' || slot === 'intake_lip') return 0xe2e8f0;
+    if (slot === 'tail_fin' || slot === 'wing_flap' || slot === 'wing_tip' || slot === 'rotor_hub') return 0xf59e0b;
+    if (slot === 'canopy_frame' || slot === 'cargo_ramp' || slot === 'pylon_pod') return 0xe11d48;
+    if (slot === 'spine_dorsal' || slot === 'nacelle' || slot === 'tail_boom') return 0x0369a1;
+    return 0x0ea5e9;
   }
-  if (slot === 'chassis' || slot === 'skid_strut' || slot === 'nozzle_bell') return 0x1e293b;
-  if (slot === 'rotor_blade') return 0xe2e8f0;
-  if (slot === 'tail_fin' || slot === 'canopy_frame') return 0xf59e0b;
-  if (slot.startsWith('interior_')) return HARLEQUIN_PALETTE[slot];
+
+  // factory-gloss multi-tone aerospace livery
+  if (slot === 'chassis' || slot === 'undertray' || slot === 'radome_tip') return 0x171c26;
+  if (slot === 'skid_strut' || slot === 'nozzle_bell' || slot === 'nozzle_collar' || slot === 'rotor_cuff') return 0x334155;
+  if (slot === 'rotor_blade' || slot === 'intake_lip' || slot === 'fuselage_fore') return 0xe2e8f0;
+  if (slot === 'tail_fin' || slot === 'canopy_frame' || slot === 'wing_tip' || slot === 'rotor_hub') return 0xf59e0b;
+  if (slot === 'wing_flap' || slot === 'engine') return 0xdc2626;
+  if (slot === 'spine_dorsal' || slot === 'nacelle' || slot === 'fuselage_aft') return 0x1d4ed8;
   return 0x2563eb;
 }
 

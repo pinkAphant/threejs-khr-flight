@@ -7,11 +7,19 @@ import { BallCollider, RigidBody, useRapier } from '@react-three/rapier';
 import { useButtonStore, useJoystickStore } from '@pinkaphant/ecctrl/input';
 import type { EcctrlVehicleHandle } from '@pinkaphant/ecctrl/vehicle';
 import type { EcctrlUserDataType } from '@pinkaphant/ecctrl';
-import { cloneKhrBundle, computeLumpedMassProps, PhysicsWorld, useKhrGlb, type KhrFlightConfig } from '@khr3/core';
+import {
+  cloneKhrBundle,
+  closedTargetForLimits,
+  computeLumpedMassProps,
+  openTargetForLimits,
+  type KhrFlightConfig,
+} from '@khr3/core';
+import { PhysicsWorld, useKhrGlb } from '@khr3/core/react';
 import { KhrVehicle, type KhrVehicleJointsHandle } from '@khr3/core/vehicle';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { BuiltVehicleRig } from '../engine/vehicleBuilder';
 import type { FlightEnvironmentMode } from '../engine/vehicleSpecs';
+import { applyRgb555ShaderToScene } from '../engine/cad/cadMaterials';
 import { exportVehicleGlb } from '../engine/glbExporter';
 import { buildFlightMovement, GROUND_RESET_MOVEMENT, ZERO_STICK, type FlightControlMode, type FlightKeyControl, type TestPadButton } from '../engine/flightControls';
 import { applyTestPadRoll, type TestPadTouchButton } from '../engine/testPadRoll';
@@ -105,7 +113,11 @@ function TestPadSim({
   telemetryRef,
 }: Omit<TestPadSceneLayerProps, 'resetNonce'>) {
   const srcBundle = useKhrGlb(use(rigGlbUrl(rig)));
-  const bundle = useMemo(() => cloneKhrBundle(srcBundle), [srcBundle]);
+  const bundle = useMemo(() => {
+    const cloned = cloneKhrBundle(srcBundle);
+    applyRgb555ShaderToScene(cloned.scene);
+    return cloned;
+  }, [srcBundle]);
   const chassisCom = useMemo(
     () => computeLumpedMassProps(bundle.bodies.filter((part) => !part.isKinematic && part.joint === null))?.com ?? [0, 0, 0],
     [bundle]
@@ -280,10 +292,16 @@ function TestPadSim({
     ]);
   }, [fireSlugNonce]);
 
+  const liveStateRef = useRef({ activeMode, doorsOpen, tailRotorOut });
+  liveStateRef.current.activeMode = activeMode;
+  liveStateRef.current.doorsOpen = doorsOpen;
+  liveStateRef.current.tailRotorOut = tailRotorOut;
+
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const v = vehicle.current, j = joints.current;
     if (!v?.body || !j) return;
+    const live = liveStateRef.current;
 
     if (propulsionZeroed.current) {
       for (const p of v.propellersInfo.values()) {
@@ -297,11 +315,15 @@ function TestPadSim({
     for (const w of v.wheelsInfo.values()) grounded ||= w.current.rayHit !== null;
     const stick = useJoystickStore.getState().joysticks.default ?? ZERO_STICK;
     const buttons = useButtonStore.getState().buttons as Partial<Record<TestPadTouchButton, boolean>>;
-    v.setMovement(applyTestPadRoll(buildFlightMovement(keys(), activeMode, grounded, stick, buttons), activeMode, grounded, buttons));
+    v.setMovement(applyTestPadRoll(buildFlightMovement(keys(), live.activeMode, grounded, stick, buttons), live.activeMode, grounded, buttons));
 
-    if (doorsApplied.current !== doorsOpen) {
-      doorsApplied.current = doorsOpen;
-      j.toggleRolePrefix('');
+    if (doorsApplied.current !== live.doorsOpen) {
+      doorsApplied.current = live.doorsOpen;
+      for (const spec of rig.joints) {
+        if (spec.kind === 'fixed') continue;
+        const target = live.doorsOpen ? openTargetForLimits(spec.limits) : closedTargetForLimits(spec.limits);
+        j.setJointTarget(spec.nodeName, target);
+      }
     }
 
     if (!follow.current) {
@@ -329,7 +351,7 @@ function TestPadSim({
         if (p.current.enable !== false) thrustN += (p.current.maxThrust ?? 0) * p.current.finalThrottle;
       }
       const yawDegPerSec = Math.round(THREE.MathUtils.radToDeg(v.currAngVel.y));
-      hud.textContent = `${activeMode} · ${spd.toFixed(1)} m/s · Alt ${alt.toFixed(1)}m · ${(thrustN / 1000).toFixed(1)} kN${tailRotorOut ? ` · TAIL OUT (${yawDegPerSec}°/s!)` : ''}`;
+      hud.textContent = `${live.activeMode} · ${spd.toFixed(1)} m/s · Alt ${alt.toFixed(1)}m · ${(thrustN / 1000).toFixed(1)} kN${live.tailRotorOut ? ` · TAIL OUT (${yawDegPerSec}°/s!)` : ''}`;
     }
   });
 

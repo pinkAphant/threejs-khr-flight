@@ -1,22 +1,22 @@
 import React from 'react';
-import { Download, Sparkles } from 'lucide-react';
+import { Download, Grid2x2 } from 'lucide-react';
 import type { ExportForwardAxis, GarageMode, GlbValidationReport } from '../engine/vehicleSpecs';
 
 interface GarageHeaderProps {
   mode: GarageMode;
-  kolmoStyle?: boolean;
+  ditherStyle?: boolean;
   forwardAxis: ExportForwardAxis;
   exporting?: boolean;
   lastValidation: GlbValidationReport | null;
   onSetMode: (m: GarageMode) => void;
-  onToggleKolmoStyle?: () => void;
+  onToggleDitherStyle?: () => void;
   onSetForwardAxis: (axis: ExportForwardAxis) => void;
   onExportGlb: () => void;
 }
 
 export const GarageHeader: React.FC<GarageHeaderProps> = ({
-  mode, kolmoStyle = false, forwardAxis, exporting = false, lastValidation,
-  onSetMode, onToggleKolmoStyle, onSetForwardAxis, onExportGlb,
+  mode, ditherStyle = false, forwardAxis, exporting = false, lastValidation,
+  onSetMode, onToggleDitherStyle, onSetForwardAxis, onExportGlb,
 }) => (
   <header className="min-h-10 shrink-0 flex items-center justify-between gap-2 py-1 pt-[max(0.25rem,env(safe-area-inset-top))] pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] bg-[#09090b] border-b border-zinc-800/80 z-30 overflow-x-auto no-scrollbar">
     <div className="flex items-center gap-2 shrink-0">
@@ -24,7 +24,7 @@ export const GarageHeader: React.FC<GarageHeaderProps> = ({
         KHR Hangar
       </span>
 
-      <nav className="flex items-center gap-0.5 p-0.5 rounded-md bg-zinc-900/90 border border-zinc-800/80 text-[11px] font-medium">
+      <nav aria-label="Workspace mode" className="flex items-center gap-0.5 p-0.5 rounded-md bg-zinc-900/90 border border-zinc-800/80 text-[11px] font-medium">
         {([
           { id: 'build', label: 'Build' },
           { id: 'trace', label: 'Trace' },
@@ -33,6 +33,7 @@ export const GarageHeader: React.FC<GarageHeaderProps> = ({
         ] as const).map((tab) => (
           <button
             key={tab.id} type="button" onClick={() => onSetMode(tab.id)}
+            aria-pressed={mode === tab.id}
             className={`touch-target inline-flex items-center justify-center px-2.5 py-0.5 rounded whitespace-nowrap cursor-pointer transition-colors ${
               mode === tab.id
                 ? tab.id === 'test' ? 'bg-emerald-400 text-zinc-950 font-semibold' : 'bg-zinc-100 text-zinc-950 font-semibold'
@@ -56,15 +57,16 @@ export const GarageHeader: React.FC<GarageHeaderProps> = ({
           {lastValidation.valid ? 'KHR✓' : 'Error'}
         </span>
       )}
-      {onToggleKolmoStyle && (
+      {onToggleDitherStyle && (
         <button
-          type="button" onClick={onToggleKolmoStyle}
+          type="button" onClick={onToggleDitherStyle}
+          aria-pressed={ditherStyle}
           className={`touch-target inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-            kolmoStyle ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 font-semibold' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100'
+            ditherStyle ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 font-semibold' : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-100'
           }`}
-          title="Toggle Kolmo ink crease rendering"
+          title="Toggle RGB555 Bayer dither crease overlay"
         >
-          <Sparkles className="w-3 h-3" /> Kolmo
+          <Grid2x2 className="w-3 h-3" /> Dither
         </button>
       )}
       <button

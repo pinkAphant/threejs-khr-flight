@@ -36,7 +36,7 @@ const FINISH_OPTIONS: { id: FinishPresetId; label: string }[] = [
   { id: 'cad-harlequin', label: 'Harlequin' },
   { id: 'factory-gloss', label: 'Gloss' },
   { id: 'matte-primer', label: 'Primer' },
-  { id: 'kolmo-flat', label: 'Kolmo' },
+  { id: 'studio-flat', label: 'Flat' },
 ];
 
 export const GarageBuildDock: React.FC<GarageBuildDockProps> = ({
@@ -91,7 +91,7 @@ export const GarageBuildDock: React.FC<GarageBuildDockProps> = ({
 
         <div className="flex items-center gap-1.5 font-mono text-zinc-400 shrink-0 pl-1 border-l border-zinc-800/80">
           <span className="whitespace-nowrap text-[10px]">{rig.mass.totalMassKg}kg</span>
-          <button type="button" onClick={onToggleDock} className="touch-target inline-flex items-center justify-center p-0.5 text-zinc-400 hover:text-zinc-100 cursor-pointer" title="Collapse/expand dock [H]">
+          <button type="button" aria-label={dockCollapsed ? 'Expand build dock' : 'Collapse build dock'} onClick={onToggleDock} className="touch-target inline-flex items-center justify-center p-0.5 text-zinc-400 hover:text-zinc-100 cursor-pointer" title="Collapse/expand dock [H]">
             {dockCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>

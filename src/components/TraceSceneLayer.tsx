@@ -14,6 +14,8 @@ interface TraceSceneLayerProps {
   onClickSurfaceDot: (pt: [number, number, number], normal: [number, number, number]) => void;
 }
 
+const _traceHingeAxis = new THREE.Vector3();
+
 function sampleFromEvent(
   e: ThreeEvent<PointerEvent | MouseEvent>
 ): { point: [number, number, number]; normal: [number, number, number] } | null {
@@ -61,10 +63,12 @@ export const TraceSceneLayer: React.FC<TraceSceneLayerProps> = ({
     };
   }, [compiled]);
 
+  const doorsOpenRef = useRef(doorsOpen);
+  doorsOpenRef.current = doorsOpen;
   const initializedJointsRef = useRef<typeof compiled | null>(null);
   useFrame((_, rawDt) => {
     const previous = doorProg.current;
-    damp(doorProg, 'current', doorsOpen ? 1 : 0, 0.14, rawDt);
+    damp(doorProg, 'current', doorsOpenRef.current ? 1 : 0, 0.14, rawDt);
     const p = doorProg.current;
     if (p === previous && initializedJointsRef.current === compiled) return;
     initializedJointsRef.current = compiled;
@@ -72,7 +76,10 @@ export const TraceSceneLayer: React.FC<TraceSceneLayerProps> = ({
       const piv = compiled.pivotsByName.get(j.nodeName);
       if (!piv) continue;
       const angle = j.limits[0] < 0 ? j.limits[0] * p : j.limits[1] * p;
-      piv.rotation.set(j.axis[0] * angle, j.axis[1] * angle, j.axis[2] * angle);
+      _traceHingeAxis.set(j.axis[0], j.axis[1], j.axis[2]);
+      if (_traceHingeAxis.lengthSq() < 1e-8) _traceHingeAxis.set(0, 1, 0);
+      else _traceHingeAxis.normalize();
+      piv.quaternion.setFromAxisAngle(_traceHingeAxis, angle);
     }
   });
 
