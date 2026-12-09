@@ -30,16 +30,46 @@ function hash2d(x: number, y: number, seed: number): number {
   return (n & 0xffff) / 0xffff;
 }
 
-let cachedAlbedoGrain: THREE.DataTexture | null = null;
-let cachedRoughnessGrain: THREE.DataTexture | null = null;
+let cachedAlbedoGrain: THREE.Texture | null = null;
+let cachedRoughnessGrain: THREE.Texture | null = null;
+
+function createRgbaTexture(data: Uint8Array, size: number, colorSpace: THREE.ColorSpace, magFilter: THREE.MagnificationTextureFilter): THREE.Texture {
+  let tex: THREE.Texture;
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const img = ctx.createImageData(size, size);
+      img.data.set(data);
+      ctx.putImageData(img, 0, 0);
+      tex = new THREE.CanvasTexture(canvas);
+    } else {
+      tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+    }
+  } else {
+    tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  }
+  tex.colorSpace = colorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = magFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 /**
  * Procedural 128x128 tileable RGB555-quantized brushed aircraft skin & roughness textures.
- * Zero external image dependencies; works identically in browser WebGL and headless Node export.
+ * Uses `CanvasTexture` in browser (serializable by `GLTFExporter` with zero warnings)
+ * and `DataTexture` in headless Node environments.
  */
 export function getRgb555SurfaceTextures(): {
-  albedoGrain: THREE.DataTexture;
-  roughnessGrain: THREE.DataTexture;
+  albedoGrain: THREE.Texture;
+  roughnessGrain: THREE.Texture;
 } {
   if (cachedAlbedoGrain && cachedRoughnessGrain) {
     return { albedoGrain: cachedAlbedoGrain, roughnessGrain: cachedRoughnessGrain };
@@ -58,7 +88,7 @@ export function getRgb555SurfaceTextures(): {
         ((x === 6 || x === 70) && (y % 16 === 4)) || ((y === 6 || y === 70) && (x % 16 === 4))
           ? -0.045
           : 0;
-      const lum = THREE.MathUtils.clamp(0.955 + streak + fine + panelSeamY + rivet, 0.82, 1.0);
+      const lum = THREE.MathUtils.clamp(0.97 + streak + fine + panelSeamY + rivet, 0.88, 1.0);
       const qByte = quantizeRgb555BayerByte(lum, x, y, 1.0);
 
       const idx = (y * S + x) * 4;
@@ -76,29 +106,9 @@ export function getRgb555SurfaceTextures(): {
     }
   }
 
-  const albedo = new THREE.DataTexture(albedoData, S, S, THREE.RGBAFormat);
-  albedo.colorSpace = THREE.SRGBColorSpace;
-  albedo.wrapS = THREE.RepeatWrapping;
-  albedo.wrapT = THREE.RepeatWrapping;
-  albedo.magFilter = THREE.NearestFilter;
-  albedo.minFilter = THREE.LinearMipmapLinearFilter;
-  albedo.generateMipmaps = true;
-  albedo.anisotropy = 4;
-  albedo.needsUpdate = true;
-
-  const rough = new THREE.DataTexture(roughData, S, S, THREE.RGBAFormat);
-  rough.colorSpace = THREE.NoColorSpace;
-  rough.wrapS = THREE.RepeatWrapping;
-  rough.wrapT = THREE.RepeatWrapping;
-  rough.magFilter = THREE.LinearFilter;
-  rough.minFilter = THREE.LinearMipmapLinearFilter;
-  rough.generateMipmaps = true;
-  rough.anisotropy = 4;
-  rough.needsUpdate = true;
-
-  cachedAlbedoGrain = albedo;
-  cachedRoughnessGrain = rough;
-  return { albedoGrain: albedo, roughnessGrain: rough };
+  cachedAlbedoGrain = createRgbaTexture(albedoData, S, THREE.SRGBColorSpace, THREE.NearestFilter);
+  cachedRoughnessGrain = createRgbaTexture(roughData, S, THREE.NoColorSpace, THREE.LinearFilter);
+  return { albedoGrain: cachedAlbedoGrain, roughnessGrain: cachedRoughnessGrain };
 }
 
 export interface CadShaderOptions {
@@ -122,17 +132,20 @@ export function attachRgb555CadShader(
   const ditherSpread = opts?.ditherSpread ?? 1.05;
   const bandCrispness = opts?.bandCrispness ?? 0.22;
 
+  mat.userData.cadBaseEdgeStrength = edgeStrength;
+  mat.userData.cadBaseDitherSpread = ditherSpread;
+  mat.userData.cadBaseBandCrispness = bandCrispness;
   mat.userData.cadEdgeStrength = edgeStrength;
   mat.userData.cadDitherSpread = ditherSpread;
   mat.userData.cadBandCrispness = bandCrispness;
 
-  const keyTag = `rgb555_e${Math.round(edgeStrength * 100)}_d${Math.round(ditherSpread * 100)}_b${Math.round(bandCrispness * 100)}`;
-  mat.customProgramCacheKey = () => keyTag;
+  mat.customProgramCacheKey = () => 'rgb555_cad_v2';
 
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uCadEdgeStrength = { value: mat.userData.cadEdgeStrength ?? edgeStrength };
     shader.uniforms.uCadDitherSpread = { value: mat.userData.cadDitherSpread ?? ditherSpread };
     shader.uniforms.uCadBandCrispness = { value: mat.userData.cadBandCrispness ?? bandCrispness };
+    mat.userData.cadShader = shader;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -219,6 +232,44 @@ if (uCadDitherSpread > 0.01) {
 }
 
 /**
+ * Updates live RGB555 Bayer dither and 1.0px `fwidth()` CAD seam uniforms across a scene tree
+ * with zero geometry rebuilds and zero Z-fighting wireframe overlays.
+ */
+export function syncRgb555DitherStyle(root: THREE.Object3D, enabled: boolean): void {
+  const seen = new Set<THREE.Material>();
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) {
+      if (!m || seen.has(m)) continue;
+      seen.add(m);
+      if (!(m instanceof THREE.MeshStandardMaterial) || m.transparent) continue;
+      if (m.userData.cadBaseEdgeStrength === undefined) continue;
+      const baseEdge = Number(m.userData.cadBaseEdgeStrength ?? 0.34);
+      const baseDither = Number(m.userData.cadBaseDitherSpread ?? 1.05);
+      const baseBand = Number(m.userData.cadBaseBandCrispness ?? 0.22);
+
+      const nextEdge = enabled ? Math.max(baseEdge, 0.62) : baseEdge * 0.4;
+      const nextDither = enabled ? Math.max(baseDither, 1.25) : 0.0;
+      const nextBand = enabled ? Math.max(baseBand, 0.32) : 0.0;
+
+      m.userData.cadEdgeStrength = nextEdge;
+      m.userData.cadDitherSpread = nextDither;
+      m.userData.cadBandCrispness = nextBand;
+
+      const shader = m.userData.cadShader as
+        | { uniforms?: Record<string, { value: number }> }
+        | undefined;
+      if (shader?.uniforms) {
+        if (shader.uniforms.uCadEdgeStrength) shader.uniforms.uCadEdgeStrength.value = nextEdge;
+        if (shader.uniforms.uCadDitherSpread) shader.uniforms.uCadDitherSpread.value = nextDither;
+        if (shader.uniforms.uCadBandCrispness) shader.uniforms.uCadBandCrispness.value = nextBand;
+      }
+    }
+  });
+}
+
+/**
  * Applies the RGB555 Bayer dither + 1.0px CAD crease shader across an imported or GLB-reloaded scene tree
  * (such as `<KhrVehicle>` in the Flight Range), ensuring missing `_cadBary` / `_cadEdge` attributes are populated.
  */
@@ -241,13 +292,14 @@ export function applyRgb555ShaderToScene(root: THREE.Object3D, boostDither = fal
       if (m instanceof THREE.MeshStandardMaterial && !m.transparent) {
         attachRgb555CadShader(m, {
           edgeStrength: boostDither ? 0.62 : 0.3,
-          ditherSpread: boostDither ? 1.35 : 1.0,
-          bandCrispness: boostDither ? 0.38 : 0.16,
+          ditherSpread: boostDither ? 1.25 : 0.0,
+          bandCrispness: boostDither ? 0.32 : 0.0,
         });
         m.needsUpdate = true;
       }
     }
   });
+  syncRgb555DitherStyle(root, boostDither);
 }
 
 export interface CraftMaterialPalette {

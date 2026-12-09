@@ -19,7 +19,7 @@ import { KhrVehicle, type KhrVehicleJointsHandle } from '@khr3/core/vehicle';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { BuiltVehicleRig } from '../engine/vehicleBuilder';
 import type { FlightEnvironmentMode } from '../engine/vehicleSpecs';
-import { applyRgb555ShaderToScene } from '../engine/cad/cadMaterials';
+import { applyRgb555ShaderToScene, syncRgb555DitherStyle } from '../engine/cad/cadMaterials';
 import { exportVehicleGlb } from '../engine/glbExporter';
 import { buildFlightMovement, GROUND_RESET_MOVEMENT, ZERO_STICK, type FlightControlMode, type FlightKeyControl, type TestPadButton } from '../engine/flightControls';
 import { applyTestPadRoll, type TestPadTouchButton } from '../engine/testPadRoll';
@@ -62,6 +62,7 @@ export const testPadKeyMap: KeyboardControlsEntry<FlightKeyControl>[] = [
 export interface TestPadSceneLayerProps {
   rig: BuiltVehicleRig;
   envMode: FlightEnvironmentMode;
+  ditherStyle?: boolean;
   tailRotorOut: boolean;
   doorsOpen: boolean;
   fireSlugNonce: number;
@@ -107,6 +108,7 @@ const slugUserData = { ecctrl: { excludeVehicleRay: true } } satisfies EcctrlUse
 function TestPadSim({
   rig,
   envMode,
+  ditherStyle = true,
   tailRotorOut,
   doorsOpen,
   fireSlugNonce,
@@ -115,9 +117,12 @@ function TestPadSim({
   const srcBundle = useKhrGlb(use(rigGlbUrl(rig)));
   const bundle = useMemo(() => {
     const cloned = cloneKhrBundle(srcBundle);
-    applyRgb555ShaderToScene(cloned.scene);
+    applyRgb555ShaderToScene(cloned.scene, true);
     return cloned;
   }, [srcBundle]);
+  useEffect(() => {
+    syncRgb555DitherStyle(bundle.scene, ditherStyle);
+  }, [bundle, ditherStyle]);
   const chassisCom = useMemo(
     () => computeLumpedMassProps(bundle.bodies.filter((part) => !part.isKinematic && part.joint === null))?.com ?? [0, 0, 0],
     [bundle]
@@ -274,7 +279,7 @@ function TestPadSim({
     return () => {
       if (testWindow.__khrFlightTest === api) delete testWindow.__khrFlightTest;
     };
-  }, []);
+  }, [bundle, chassisCom, nozzleExitOffsets, rig, scene, world]);
 
   useEffect(() => {
     if (fireSlugNonce <= 0) return;

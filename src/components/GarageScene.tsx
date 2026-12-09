@@ -14,7 +14,7 @@ import {
 } from '../engine/paintSegmenter';
 import { cutWheelCylinderAtPoint } from '../engine/paintVehicleRig';
 import { PhysicsOverlays } from './PhysicsOverlays';
-import { CreaseEdgeOverlay } from './CreaseEdgeOverlay';
+import { syncRgb555DitherStyle } from '../engine/cad/cadMaterials';
 import { FlightRenderDiagnostics } from './FlightRenderDiagnostics';
 import { bindWebGLContextLoss } from '../engine/webglContext';
 import { TraceSceneLayer } from './TraceSceneLayer';
@@ -238,6 +238,10 @@ const SceneInner: React.FC<GarageSceneProps> = ({
     }
     framingActiveRef.current = true;
   }, [mode, rig.root.name]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    syncRgb555DitherStyle(rig.root, ditherStyle);
+  }, [rig, ditherStyle]);
 
   useEffect(() => {
     if (mode !== 'build') return;
@@ -516,7 +520,6 @@ const SceneInner: React.FC<GarageSceneProps> = ({
             onDoubleClick={(e) => { e.stopPropagation(); onToggleDoors(); }}
           >
             <primitive object={rig.root} />
-            {ditherStyle && <CreaseEdgeOverlay root={rig.root} />}
             <PhysicsOverlays rig={rig} showPhysicsOverlays={showPhysicsOverlays} showIkDots={showIkDots} throttlePulse={throttlePulse} />
             {selectedObj && (
               <TransformControls
@@ -636,7 +639,7 @@ const SceneInner: React.FC<GarageSceneProps> = ({
             </Html>
           }
         >
-          <LazyTestPadSceneLayer rig={testRig} envMode={envMode} tailRotorOut={tailRotorOut} doorsOpen={doorsOpen} fireSlugNonce={fireSlugNonce} resetNonce={resetPadNonce} telemetryRef={testTelemetryRef} />
+          <LazyTestPadSceneLayer rig={testRig} envMode={envMode} ditherStyle={ditherStyle} tailRotorOut={tailRotorOut} doorsOpen={doorsOpen} fireSlugNonce={fireSlugNonce} resetNonce={resetPadNonce} telemetryRef={testTelemetryRef} />
         </Suspense>
       )}
 

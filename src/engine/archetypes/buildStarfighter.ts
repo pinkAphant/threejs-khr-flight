@@ -13,7 +13,7 @@ import {
   HULL_STRIPS,
   type HullStationSpec,
 } from '../cad/cadHull';
-import { buildChamferBox, qMm, revolveProfile } from '../cad/cadOps';
+import { buildChamferBox, qMm, revolveProfile, sweepTube } from '../cad/cadOps';
 
 /**
  * 6DOF Space Interceptor — 8-station hexagonal chined spacecraft hull,
@@ -203,13 +203,24 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
   const canopyGrp = new THREE.Group();
   canopyGrp.name = 'canopy';
   canopyGrp.position.set(...cPivot);
+  const c2 = hull.point(2, 0);
+  const c3 = hull.point(3, 0);
+  const c4 = hull.point(4, 0);
   canopyGrp.add(
     extractHullPanel(hull, 'sf_canopy_glass', [{ s0: 2, s1: 4, strips: HULL_STRIPS.CANOPY_BUBBLE }], 0.009, mats.glass, cPivot),
     extractHullPanel(hull, 'sf_canopy_rails', [{ s0: 2, s1: 4, strips: [2, 9] }], wallT, mats.canopyFrame, cPivot),
-    buildChamferBox('sf_canopy_spine_bar', [0.055, 0.045, 1.82 * fS], 0.01, mats.canopyFrame, {
-      pos: [0, -0.14, 0.94 * fS],
-      rot: [0.2, 0, 0],
-    })
+    sweepTube(
+      'sf_canopy_spine_bar',
+      [
+        [qMm(c2[0] - cPivot[0]), qMm(c2[1] - cPivot[1] + 0.015), qMm(c2[2] - cPivot[2] + 0.02)],
+        [qMm(c3[0] - cPivot[0]), qMm(c3[1] - cPivot[1] + 0.015), qMm(c3[2] - cPivot[2])],
+        [qMm(c4[0] - cPivot[0]), qMm(c4[1] - cPivot[1] + 0.015), qMm(c4[2] - cPivot[2] - 0.02)],
+      ],
+      0.016,
+      4,
+      6,
+      mats.canopyFrame
+    )
   );
   chassisGroup.add(canopyGrp);
   registerPart(canopyGrp, 32, [0, qMm(cPivot[1] - 0.08), qMm(cPivot[2] + 0.92 * fS)], true);
@@ -224,7 +235,7 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
     damping: 14,
     massKg: 32,
     breakawayImpulseNs: 3600,
-    colliderSize: [0.82, 0.42, qMm(1.85 * fS)],
+    colliderSize: [0.74, 0.26, qMm(1.68 * fS)],
   });
 
   // 4. Four X-Foil Strike Wings (Upper Fixed Pair + Lower Articulated S-Foil Pair `flap_l`, `flap_r`)
@@ -251,7 +262,11 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
     const wingHolder = new THREE.Group();
     wingHolder.name = fc.name;
     wingHolder.position.set(rootX, rootY, rootZ);
-    wingHolder.rotation.z = fc.side * fc.dihedral;
+
+    const wingCant = new THREE.Group();
+    wingCant.name = `${fc.name}_cant`;
+    wingCant.rotation.z = fc.side * fc.dihedral;
+    wingHolder.add(wingCant);
 
     const foil = buildAirfoilTailSurface({
       name: `${fc.name}_panel`,
@@ -264,7 +279,7 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
       mat: fc.hingedRole ? mats.flap : mats.wing,
       tipMat: mats.wingTip,
     });
-    wingHolder.add(foil);
+    wingCant.add(foil);
 
     // Inboard turbine nacelle cylinder
     const nacelle = revolveProfile(
@@ -281,7 +296,7 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
       mats.nacelle,
       { pos: [fc.side * 0.24, fc.upper ? 0.11 : -0.11, 0.04 * fS], rotateX: Math.PI / 2 }
     );
-    wingHolder.add(nacelle);
+    wingCant.add(nacelle);
 
     // Wingtip pulse-emitter cannon pod + Cooling vanes + Nav strobe (`wingtipPods` toggle)
     if (loadout.wingtipPods) {
@@ -308,11 +323,11 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
         fc.side > 0 ? mats.navPort : mats.navStbd,
         { pos: [tipX, 0, 1.27 * fS + 0.064] }
       );
-      wingHolder.add(emitterPod, tipFlash);
+      wingCant.add(emitterPod, tipFlash);
     }
 
     chassisGroup.add(wingHolder);
-    registerPart(wingHolder, 42, [qMm(rootX + fc.side * foilSpan * 0.5), rootY, rootZ], Boolean(fc.hingedRole));
+    registerPart(wingHolder, 42, [qMm(rootX + fc.side * foilSpan * 0.56), rootY, rootZ], Boolean(fc.hingedRole));
 
     if (fc.hingedRole) {
       joints.push({
@@ -326,7 +341,7 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
         damping: 18,
         massKg: 42,
         breakawayImpulseNs: 3400,
-        colliderSize: [foilSpan, 0.14, qMm(1.1 * fS)],
+        colliderSize: [qMm(foilSpan * 0.82), 0.14, qMm(1.05 * fS)],
       });
     }
   }
@@ -465,11 +480,11 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
     );
   }
 
-  const chassisBoxSize: [number, number, number] = [1.65, 0.88, qMm(6.1 * fS)];
-  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.46), qMm(0.18 * fS)];
+  const chassisBoxSize: [number, number, number] = [1.44, 0.62, qMm(6.1 * fS)];
+  const chassisBoxCenter: [number, number, number] = [0, qMm(baseY + 0.36), qMm(0.18 * fS)];
   chassisColliders.push(
     { name: 'StarfighterCore_Col', size: chassisBoxSize, center: chassisBoxCenter },
-    { name: 'XFoilSpan_Col', size: [qMm(foilSpan * 2.1), 0.72, qMm(1.35 * fS)], center: [0, qMm(baseY + 0.46), qMm(-1.58 * fS)] }
+    { name: 'XFoilSpan_Col', size: [qMm(foilSpan * 2.05), 0.18, qMm(1.25 * fS)], center: [0, qMm(baseY + 0.86), qMm(-1.58 * fS)] }
   );
   const aeroCenter: [number, number, number] = [0, qMm(baseY + 0.44), qMm(-0.4 * fS)];
 

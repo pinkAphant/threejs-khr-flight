@@ -69,6 +69,8 @@ function bakeFlatNormalsForExport(root: THREE.Object3D, tempGeos: THREE.BufferGe
       }
     }
     if (!Array.isArray(obj.material)) geo.clearGroups();
+    if (geo.attributes._cadBary) geo.deleteAttribute('_cadBary');
+    if (geo.attributes._cadEdge) geo.deleteAttribute('_cadEdge');
     obj.geometry = geo;
     tempGeos.push(geo);
   });
