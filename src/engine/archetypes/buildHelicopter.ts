@@ -175,11 +175,12 @@ export function buildHelicopterArchetype(ctx: VehicleBuildContext): ArchetypeGeo
   chassisGroup.add(roofDeck);
   registerPart(roofDeck, 65, [0, qMm(baseY + 1.18), qMm(0.05 * fS)]);
 
-  // 3. Forward nose chin & avionics lower tub (`s4..s6` lower + `s5..s6` nose cap)
+  // 3. Forward nose chin & avionics lower cheek fairing (`s3..s4` side cheeks + `s4..s5` lower tub + `s5..s6` nose cap)
   const noseChin = extractHullPanel(
     hull,
     'nose_chin_fairing',
     [
+      { s0: 3, s1: 4, strips: [3, 8] },
       { s0: 4, s1: 5, strips: HULL_STRIPS.LOWER_TUB },
       { s0: 5, s1: 6, strips: HULL_STRIPS.ALL },
     ],
@@ -462,11 +463,13 @@ export function buildHelicopterArchetype(ctx: VehicleBuildContext): ArchetypeGeo
     skid.position.set(qMm(s * 0.82 * wS), 0.04, qMm(0.14 * fS));
     chassisGroup.add(skid);
   }
-  const skidWheelY = qMm(loadout.wheelPuck.radius * 0.7);
-  addGearWheel('wheel_fl', 0.82 * wS, skidWheelY, 0.98 * fS, true, false, 0.7);
-  addGearWheel('wheel_fr', -0.82 * wS, skidWheelY, 0.98 * fS, true, false, 0.7);
-  addGearWheel('wheel_rl', 0.82 * wS, skidWheelY, -0.78 * fS, false, true, 0.7);
-  addGearWheel('wheel_rr', -0.82 * wS, skidWheelY, -0.78 * fS, false, true, 0.7);
+  const skidWheelScale = 0.36;
+  const skidWheelY = qMm(loadout.wheelPuck.radius * skidWheelScale);
+  const skidWheelX = qMm(0.82 * wS + 0.036 + loadout.wheelPuck.width * skidWheelScale * 0.5 + 0.012);
+  addGearWheel('wheel_fl', skidWheelX, skidWheelY, 0.64 * fS, true, false, skidWheelScale);
+  addGearWheel('wheel_fr', -skidWheelX, skidWheelY, 0.64 * fS, true, false, skidWheelScale);
+  addGearWheel('wheel_rl', skidWheelX, skidWheelY, -0.34 * fS, false, true, skidWheelScale);
+  addGearWheel('wheel_rr', -skidWheelX, skidWheelY, -0.34 * fS, false, true, skidWheelScale);
 
   // 9. Optional Breakaway Stub-Wing Pylons & Ordnance Pods (`pylon_pod_l`, `pylon_pod_r`)
   for (const s of [1, -1] as const) {
@@ -513,7 +516,7 @@ export function buildHelicopterArchetype(ctx: VehicleBuildContext): ArchetypeGeo
   buildDetailedCockpit({
     chassisGroup,
     xSeat: 0.25,
-    ySeat: baseY + 0.14,
+    ySeat: baseY + 0.18,
     zSeat: 0.32 * fS,
     dual: true,
     seatStyle: loadout.seatStyle,

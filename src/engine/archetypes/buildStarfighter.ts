@@ -374,7 +374,7 @@ export function buildStarfighterArchetype(ctx: VehicleBuildContext): ArchetypeGe
   buildDetailedCockpit({
     chassisGroup,
     xSeat: 0,
-    ySeat: baseY + 0.18,
+    ySeat: baseY + 0.21,
     zSeat: 0.42 * fS,
     dual: false,
     seatStyle: loadout.seatStyle,

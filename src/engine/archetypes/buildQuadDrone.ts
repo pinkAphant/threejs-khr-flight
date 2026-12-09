@@ -401,11 +401,13 @@ export function buildQuadDroneArchetype(ctx: VehicleBuildContext): ArchetypeGeom
     skid.position.set(qMm(s * 0.58 * wS), 0.03, 0);
     chassisGroup.add(skid);
   }
-  const wheelY = qMm(loadout.wheelPuck.radius * 0.55);
-  addGearWheel('wheel_fl', 0.58 * wS, wheelY, 0.62 * fS, true, false, 0.55);
-  addGearWheel('wheel_fr', -0.58 * wS, wheelY, 0.62 * fS, true, false, 0.55);
-  addGearWheel('wheel_rl', 0.58 * wS, wheelY, -0.62 * fS, false, true, 0.55);
-  addGearWheel('wheel_rr', -0.58 * wS, wheelY, -0.62 * fS, false, true, 0.55);
+  const wheelScale = 0.42;
+  const wheelY = qMm(loadout.wheelPuck.radius * wheelScale);
+  const wheelX = qMm(0.58 * wS + 0.028 + loadout.wheelPuck.width * wheelScale * 0.5 + 0.01);
+  addGearWheel('wheel_fl', wheelX, wheelY, 0.56 * fS, true, false, wheelScale);
+  addGearWheel('wheel_fr', -wheelX, wheelY, 0.56 * fS, true, false, wheelScale);
+  addGearWheel('wheel_rl', wheelX, wheelY, -0.56 * fS, false, true, wheelScale);
+  addGearWheel('wheel_rr', -wheelX, wheelY, -0.56 * fS, false, true, wheelScale);
 
   addSocket('Socket_Payload_Bay', [0, qMm(baseY + 0.08), 0], 0xf59e0b);
   addSocket('Socket_Seat', [0, qMm(baseY + 0.42), qMm(0.18 * fS)], 0xe879f9);

@@ -286,6 +286,22 @@ for (const archetype of ARCHETYPES) {
       );
     }
 
+    const floorPan = rig.root.getObjectByName('cockpit_floor_pan');
+    if (floorPan) {
+      const floorBox = new THREE.Box3().setFromObject(floorPan);
+      const hullObj =
+        rig.root.getObjectByName('cabin_belly_tub') ??
+        rig.root.getObjectByName('cabin_lower_tub') ??
+        rig.root.getObjectByName('jet_heatshield_undertray') ??
+        rig.root.getObjectByName('starfighter_core_hull');
+      assert.ok(hullObj, `${archetype} has cockpit_floor_pan without primary belly hull`);
+      const hullBox = new THREE.Box3().setFromObject(hullObj);
+      assert.ok(
+        floorBox.min.y >= hullBox.min.y + 0.02,
+        `${archetype} cockpit_floor_pan bottom (${floorBox.min.y.toFixed(3)}) protrudes below hull belly (${hullBox.min.y.toFixed(3)})`
+      );
+    }
+
     if (rig.wheels.length > 0) {
       const minWheelBottomY = Math.min(...rig.wheels.map((w) => w.position[1] - w.radius));
       const boxes = rig.chassisColliders.length > 0

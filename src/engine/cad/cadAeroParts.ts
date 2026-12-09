@@ -552,41 +552,47 @@ export function buildDetailedCockpit(opts: {
   addSocket: (name: string, pos: [number, number, number], color: number) => void;
 }): void {
   const { chassisGroup, xSeat, ySeat, zSeat, dual, seatStyle, mats, registerPart, addSocket } = opts;
-  const tubW = dual ? Math.abs(xSeat) * 2 + 0.52 : 0.64;
+  const tubW = dual ? Math.abs(xSeat) * 2 + 0.34 : 0.5;
 
   const floorGrp = new THREE.Group();
   floorGrp.name = 'chassis_floorplate';
-  floorGrp.position.set(0, qMm(ySeat - 0.06), qMm(zSeat + 0.16));
-  floorGrp.add(buildChamferBox('cockpit_floor_pan', [tubW, 0.04, 1.06], 0.01, mats.tub));
+  floorGrp.position.set(0, qMm(ySeat - 0.025), qMm(zSeat + 0.09));
+  floorGrp.add(buildChamferBox('cockpit_floor_pan', [tubW, 0.036, 0.84], 0.008, mats.tub));
   floorGrp.add(
     buildChamferBox('cockpit_aft_bulkhead', [tubW * 0.94, 0.52, 0.045], 0.01, mats.tub, {
-      pos: [0, 0.27, -0.48],
+      pos: [0, 0.27, -0.39],
     })
   );
   chassisGroup.add(floorGrp);
-  registerPart(floorGrp, 22, [0, qMm(ySeat), qMm(zSeat + 0.12)]);
+  registerPart(floorGrp, 22, [0, qMm(ySeat), qMm(zSeat + 0.09)]);
 
   const dashGrp = new THREE.Group();
   dashGrp.name = 'dashboard';
-  dashGrp.position.set(0, qMm(ySeat + 0.34), qMm(zSeat + 0.62));
-  dashGrp.add(buildChamferBox('dash_glareshield', [tubW * 0.88, 0.11, 0.28], 0.022, mats.dash, { pos: [0, 0.08, 0] }));
+  dashGrp.position.set(0, qMm(ySeat + 0.34), qMm(zSeat + 0.58));
+  dashGrp.add(buildChamferBox('dash_glareshield', [tubW * 0.88, 0.11, 0.26], 0.022, mats.dash, { pos: [0, 0.08, 0] }));
   dashGrp.add(
-    buildChamferBox('dash_panel', [tubW * 0.84, 0.22, 0.16], 0.015, mats.dash, {
+    buildChamferBox('dash_panel', [tubW * 0.84, 0.22, 0.15], 0.015, mats.dash, {
       pos: [0, -0.04, -0.02],
       rot: [-0.24, 0, 0],
     })
   );
-  const mfdOffsets = dual ? [-0.22, 0.22] : [-0.11, 0.11];
+  // Center avionics console pedestal grounding the dashboard cleanly into the cockpit floor pan
+  dashGrp.add(
+    buildChamferBox('dash_pedestal', [dual ? 0.18 : 0.22, 0.26, 0.22], 0.014, mats.tub, {
+      pos: [0, -0.23, -0.08],
+    })
+  );
+  const mfdOffsets = dual ? [-0.2, 0.2] : [-0.1, 0.1];
   mfdOffsets.forEach((mx, idx) => {
     dashGrp.add(
-      buildChamferBox(`dash_mfd_${idx}`, [0.16, 0.12, 0.02], 0.004, mats.mfd, {
-        pos: [mx, -0.02, -0.1],
+      buildChamferBox(`dash_mfd_${idx}`, [0.15, 0.11, 0.02], 0.004, mats.mfd, {
+        pos: [mx, -0.02, -0.095],
         rot: [-0.24, 0, 0],
       })
     );
   });
   chassisGroup.add(dashGrp);
-  registerPart(dashGrp, 16, [0, qMm(ySeat + 0.34), qMm(zSeat + 0.62)]);
+  registerPart(dashGrp, 16, [0, qMm(ySeat + 0.34), qMm(zSeat + 0.58)]);
 
   const seatXs = dual && seatStyle !== 'bench' ? [xSeat, -xSeat] : [dual ? 0 : xSeat];
   const seatWidth = dual && seatStyle === 'bench' ? Math.abs(xSeat) * 2 + 0.42 : 0.44;
